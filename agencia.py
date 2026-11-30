@@ -2,10 +2,10 @@ from cliente import Cliente
 
 class Agencia:
 
-    def __init__(self, clientes):
-        self.numero = '0001'
-        self.nome = 'Agência Centro'
-        self.endereco = 'Avenida Brasil, 112'
+    def __init__(self, numero, nome, endereco, clientes):
+        self.numero = numero
+        self.nome = nome
+        self.endereco = endereco
         self.clientes = clientes
     
     def adicionarCliente(self, cliente : Cliente): #(cliente : Cliente) -> objeto (cliente) da classe (Cliente) 
