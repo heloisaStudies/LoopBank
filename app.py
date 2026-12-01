@@ -63,197 +63,167 @@ def inicio():
 
 @app.route('/cadastro', methods=['POST', 'GET'])
 def cadastroCliente():
-    if request.method == 'GET':
+    if request.method == 'GET':                       # so abriu a pagina: mostra o formulario
         return render_template('cadastro.html')
 
-    nome = request.form.get('nome')
+    nome = request.form.get('nome')            # pega os dados digitados
     cpf = request.form.get('cpf')
-    senha = request.form.get('senha')
-    tipo = normalizarTipo(request.form.get('tipo'))
+    telefone = request.form.get('telefone')
+    email = request.form.get('email')
 
-    if not Cliente.validarCpf(cpf):
-        return render_template('cadastro.html', erro='CPF inválido.')
+    # nome vazio ou so espacos
+    if not nome or not nome.strip():          
+        return render_template('cadastro.html', erro ='Informe seu nome')
 
-    clienteCadastrado = Agencia.procurarCliente(cpf)
+    if not Cliente.validarCpf(cpf):                                # ve se o cpf é valido
+        return render_template('cadastro.html', erro ='CPF inválido')
 
-    if clienteCadastrado:  # se o cpf ja existe manda pra tela de login
+    # deixa o cpf no padrao, o mesmo que o Cliente guarda e que vem no json
+    cpf = Cliente.formatarCpf(cpf)
+
+    # telefone precisa ter 10 ou 11 numeros (se for com ddd), ignorando parenteses, espaço e traço
+    digitosTelefone = ''.join(c for c in (telefone or '') if c.isdigit())
+    if len(digitosTelefone) not in (10, 11):
+        return render_template('cadastro.html', erro = 'Telefone inválido')
+
+    if not email or '@' not in email:                        # checagem simples de email
+        return render_template('cadastro.html', erro ='E-mail inválido')
+
+    clienteCadastrado = agencia.procurarCliente(cpf)          # procura na agencia (objeto, nao a classe)
+
+    # se o cpf ja existe manda pra tela de login
+    if clienteCadastrado:                                          
         return redirect(url_for(
             'entrarConta',
-            cpf=cpf,
-            mensagem='Este CPF já está cadastrado.',
-            nome=clienteCadastrado.nome
+            cpf = cpf,
+            mensagem ='Esse CPF já está cadastrado',
+            nome = clienteCadastrado.nome
         ))
 
-    if tipo not in CLASSE_POR_TIPO:
-        return render_template('cadastro.html', erro='Tipo de conta inválido.')
+    # cria o OBJETO Cliente (o init valida o cpf de novo) e coloca na lista da agencia
+    novoCliente = Cliente(cpf, nome.strip(), telefone.strip(), email.strip())
+    agencia.adicionarCliente(novoCliente)
 
-    novoCliente = Cliente(cpf, nome)
-    Agencia.adicionarCliente(novoCliente)
+    # o cadastro so cria o cliente, a conta é criada na tela de nova conta (onde escolhe tipo e senha por la)
+    return redirect(url_for('criarNovaConta', cpf = cpf))
 
-    numeroConta = gerarNumeroConta()
-    classeConta = CLASSE_POR_TIPO[tipo]  # pega a classe certa (corrente ou poupanca)
-    novaConta = classeConta(nome, cpf, numeroConta, senha=senha)
-    Agencia.adicionarConta(novaConta)
 
-    salvar_dados({  # converte os objetos pra dicionario antes de jogar no json
-        'clientes': [c.paraDicionario() for c in Agencia.clientes],
-        'contas': [c.paraDicionario() for c in Agencia.contas]
-    })
-
-    return redirect(url_for(  # ja entra direto na conta q acabou de criar
-        'areaCliente',
-        cpf=cpf,
-        numerodaconta=novaConta.numeroConta
-    ))
-
-    
 @app.route('/login', methods=['GET', 'POST'])
 def entrarConta():
-    if request.method == 'GET':
+    if request.method == 'GET':            # mostra a pagina de login
         return render_template('login.html')
 
     cpf = request.form.get('cpf')
-    senhadigitada = request.form.get('senha')
 
-    if not Cliente.validarCpf(cpf):
-        return render_template('login.html', erro='CPF inválido.')
+    # verifica se o cpf segue o padrao certo
+    if not Cliente.validarCpf(cpf):         
+        return render_template('login.html', erro ='CPF inválido')
 
-    cliente = Agencia.procurarCliente(cpf)
-    contasCliente = Agencia.procurarPorCpf(cpf)
+    cpf = Cliente.formatarCpf(cpf)    # mesmo padrao guardado no Cliente
 
-    if cliente:
-        contasCorrespondentes = []
+    cliente = agencia.procurarCliente(cpf)
 
-        for conta in contasCliente:
-            if conta.autenticar(senhadigitada):  # usa o metodo da propria classe Conta
-                contasCorrespondentes.append(conta)
+    if not cliente:                 # cliente nao esta cadastrado
+        return redirect(url_for(
+            'cadastroCliente',
+            mensagem ='CPF não encontrado. Faça seu cadastro!'
+        ))
 
-        if len(contasCorrespondentes) == 1:
-            contaUnica = contasCorrespondentes[0]
-            tipoConta = normalizarTipo(contaUnica.tipo)
+    # como no json modelo o diagrama nao tem senha na conta
+    # entao o login é so pelo cpf nesse momento
 
-            if tipoConta == 'corrente':
-                return render_template(
-                    'area_corrente.html',
-                    cliente=cliente,
-                    conta=contaUnica
-                )
-            elif tipoConta == 'poupanca':
-                return render_template(
-                    'area_poupanca.html',
-                    cliente=cliente,
-                    conta=contaUnica
-                )
+    contasCliente = cliente.getContas()       # as contas ficam guardadas no proprio cliente
 
-        elif len(contasCorrespondentes) > 1:  # mais de 1 conta com a mesma senha
-            return render_template(
-                'selecionar_conta.html',
-                contas=contasCorrespondentes,
-                cpf=cpf,
-                cliente=cliente
-            )
+    if len(contasCliente) == 0:                # cliente sem nenhuma conta ainda
+        return redirect(url_for('criarNovaConta', cpf = cpf))
 
-        else:
-            return render_template('login.html', mensagem='Senha incorreta.')
+    if len(contasCliente) == 1:           # so uma conta: entra direto nela
+        return abrirAreaDaConta(cliente, contasCliente[0])
 
-    else:
-        return redirect(url_for('cadastroCliente'))
-    
+    # mais de uma conta: a pessoa escolhe qual quer abrir
+    return render_template(
+        'selecionar_conta.html',
+        contas = contasCliente,
+        cpf = cpf,
+        cliente = cliente
+    )
+
 
 @app.route('/area_cliente')
 def areaCliente():
-    cpf = request.args.get('cpf')
+    cpf = request.args.get('cpf')     # pega os dados pela url
     numeroConta = request.args.get('numerodaconta')
 
-    cliente = Agencia.procurarCliente(cpf)
-    contasCliente = Agencia.procurarPorCpf(cpf)
+    cliente = agencia.procurarCliente(cpf)
 
-    conta = None
+    if not cliente:                # se cpf nao existe, entao volta pro login
+        return redirect(url_for('entrarConta'))
 
-    for c in contasCliente:
-        if str(c.numeroConta) == str(numeroConta):  # acessa o atributo do objeto
-            conta = c
+    for conta in cliente.getContas():                         # percorre so as contas DESSE cliente
+        if str(conta.numeroConta) == str(numeroConta):       # str() porque o numero da url vem como texto
+            return abrirAreaDaConta(cliente, conta)           # achou: abre a area do tipo certo
 
-    if cliente and conta:
-        tipoConta = normalizarTipo(conta.tipo)
+    return redirect(url_for('entrarConta'))         # conta nao encontrada: volta pro login
 
-        if tipoConta == 'corrente':
-            return render_template(
-                'area_corrente.html',
-                cliente=cliente,
-                conta=conta
-            )
-        elif tipoConta == 'poupanca':
-            return render_template(
-                'area_poupanca.html',
-                cliente=cliente,
-                conta=conta
-            )
-
-    return redirect(url_for('entrarConta'))
 
 @app.route('/selecionar_conta', methods=['POST'])
 def selecionarConta():
     cpf = request.form.get('cpf')
     numeroConta = request.form.get('numeroConta')
 
-    contasCliente = agencia.procurarPorConta(cpf)
     cliente = agencia.procurarCliente(cpf)
 
-    contaEscolhida = None
+    if not cliente:
+        return redirect(url_for('entrarConta'))
 
-    for conta in contasCliente:
+    # verifica qual conta ele escolheu ao clicar no botao
+    for conta in cliente.getContas():              
         if str(conta.numeroConta) == str(numeroConta):
-            contaEscolhida = conta
+            return abrirAreaDaConta(cliente, conta)
 
-    if cliente and contaEscolhida:
-        tipoConta = normalizarTipo(contaEscolhida.tipo)
-
-        if tipoConta == 'corrente':
-            return render_template(
-                'area_corrente.html',
-                cliente=cliente,
-                conta=contaEscolhida
-            )
-        elif tipoConta == 'poupanca':
-            return render_template(
-                'area_poupanca.html',
-                cliente=cliente,
-                conta=contaEscolhida
-            )
-
+    # se por algum motivo a conta nao for encontrada, recarrega a pagina mostrando as contas
     return render_template(
         'selecionar_conta.html',
-        contas=contasCliente,
-        cpf=cpf,
-        cliente=cliente,
-        erro='Conta inválida ou erro ao selecionar.'
-)
+        contas = cliente.getContas(),
+        cpf = cpf,
+        cliente = cliente,
+        erro ='Conta inválida ou erro ao selecionar'
+    )
+
+
 @app.route('/excluir_cliente', methods=['POST'])
 def excluirCadastro():
     cpf = request.form.get('cpf')
 
-    Agencia.excluirCliente(cpf)
+    agencia.excluirCliente(cpf)              # agencia é quem exclui
 
     return redirect(url_for('inicio'))
 
 
 @app.route('/editar_cliente', methods=['GET', 'POST'])
 def editarNome():
+    cpf = request.values.get('cpf')                # values pega tanto da url quanto do formulario
+    numeroConta = request.values.get('numerodaconta')
+
     if request.method == 'POST':
-        cpf = request.form.get('cpf')
-        novoNome = request.form.get('nome')
+        cliente = agencia.procurarCliente(cpf)
 
-        resultado = Agencia.editarCliente(cpf, novoNome)
+        if cliente:
+            # só muda o que vier preenchido: se o formulario nao mandar telefone/email, eles ficam como estavam
+            cliente.atualizarCadastro(
+                nome=request.form.get('nome'),
+                telefone=request.form.get('telefone'),
+                email=request.form.get('email')
+            )
 
+    # NAO salva no json por aqui, pois ele ele só será gravado quando o programa fechar
 
-    numeroConta = request.form.get('numerodaconta')
-
-    return redirect(url_for(
+    return redirect(url_for(             # fica na pagina do cliente, mas com os dados editados
         'areaCliente',
-        cpf=cpf,
-        numerodaconta=numeroConta
+        cpf = cpf,
+        numerodaconta = numeroConta
     ))
+
 
 
 
@@ -313,30 +283,16 @@ def valorDisponivel(conta):  # quanto a pessoa pode movimentar na conta (antes e
 
 
 
-# ROTAS
+def abrirAreaDaConta(cliente, conta):
+    # abre a area certa de acordo com a classe da conta (antes era if/elif repetidos em 3 rotas)
+    # isinstance pergunta se "esse objeto é uma ContaCorrente?" e nao depende do atributo "tipo"
+    if isinstance(conta, ContaCorrente):
+        return render_template('area_corrente.html', cliente = cliente, conta = conta)
 
-@app.route('/editar_cliente', methods=['GET', 'POST'])
-def editarNome():
-    if request.method == 'POST':
-        cpf = request.form.get('cpf')        #pega os dados
-        novoNome = request.form.get('nome')
+    if isinstance(conta, ContaPoupanca):
+        return render_template('area_poupanca.html', cliente = cliente, conta = conta)
 
-        resultado = editarCliente(clientes, cpf, novoNome) #chama a função
-
-        if resultado: #se a edição foi bem sucedida
-            salvar_dados({
-                'clientes': clientes,  #salva as alterações
-                'contas': contas
-            })
-
-        
-    numeroConta = request.form.get('numerodaconta') #pega o numero da conta
-
-    return redirect(url_for(
-        'areaCliente',             #fica na pagina do cliente, mas com o nome editado
-        cpf=cpf,
-        numerodaconta=numeroConta
-    ))
+    return redirect(url_for('entrarConta'))         # tipo desconhecido, ent volta pro login
 
 
 
@@ -345,29 +301,6 @@ def criarNovaConta():
     cpf = request.args.get('cpf')                 # pega o cpf da URL
     cliente = agencia.procurarCliente(cpf)        # devolve o objeto Cliente (ou False se nao achar)
 
-    if not cliente:                               # cpf que nao existe na agencia
-        return render_template('nova_conta.html', cliente=None, erro='Cliente não encontrado.')
-
-    if request.method == 'GET':                   # so abriu a pagina: mostra o formulario
-        return render_template('nova_conta.html', cliente=cliente)
-
-    tipo = normalizarTipo(request.form.get('tipo_conta'))    # tipo escolhido
-    senha = request.form.get('senha')
-    confirmarSenha = request.form.get('confirmar_senha')
-
-    if senha != confirmarSenha:                   # verifica se a senha é a mesma nos dois campos
-        return render_template(
-            'nova_conta.html',
-            cliente=cliente,
-            erro='As senhas não coincidem'
-        )
-
-    if tipo not in CLASSE_POR_TIPO:               # tipo invalido, pois o antigo "salario" nao existe mais
-        return render_template(
-            'nova_conta.html',
-            cliente=cliente,
-            erro='Tipo de conta inválido'
-        )
 
     classeConta = CLASSE_POR_TIPO[tipo]           # pega a classe certa (ContaCorrente ou ContaPoupanca)
     numero = gerarNumeroConta()                   # numero novo pra conta
