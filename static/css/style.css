@@ -1,51 +1,822 @@
-:root{--roxo:#5b2fd6;--roxo-escuro:#3b1fa8;--titulo:#2b1a8c;--texto:#4a4a7a;--suave:#7b6fb5;--borda:#d9d0f7;--fundo:#f7f5ff;--rosa:#fbeaf8;--rosa-texto:#a3259b}
-*{box-sizing:border-box;margin:0}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--texto);background:linear-gradient(180deg,#fff,var(--fundo));min-height:100vh;display:flex;flex-direction:column;line-height:1.5}
-a{color:var(--roxo);text-decoration:none}
-:focus-visible{outline:3px solid #a78bfa;outline-offset:2px}
-.container{width:100%;max-width:1100px;margin:0 auto;padding:0 24px}
-.topo{display:flex;justify-content:space-between;align-items:center;padding-top:20px;padding-bottom:20px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.35rem;color:var(--titulo)}
-.logo svg{width:32px;height:32px}
-.nav{display:flex;align-items:center;gap:24px;font-size:.9rem;font-weight:600}
-.voltar{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:500}
-.voltar svg,.icone{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.botao{display:inline-block;padding:12px 28px;border-radius:8px;border:1.5px solid var(--roxo);background:var(--roxo);color:#fff;font:600 .95rem inherit;font-family:inherit;cursor:pointer;text-align:center}
-.botao:hover{background:var(--roxo-escuro)}
-.botao.contorno{background:#fff;color:var(--roxo)}
-.botao.contorno:hover{background:#f1ecff}
-.botao.pequeno{padding:8px 18px;font-size:.85rem}
-.selo{display:inline-block;padding:4px 12px;border:1.5px solid var(--roxo);border-radius:99px;background:#f1ecff;color:var(--titulo);font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-h1{color:var(--titulo);font-size:clamp(2.2rem,5vw,3.2rem);line-height:1.1;margin:18px 0 14px}
-.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;padding-top:32px;padding-bottom:32px}
-.hero p{font-size:1.1rem;max-width:34ch}
-.acoes{display:flex;gap:16px;flex-wrap:wrap;margin-top:28px}
-.hero-arte svg{width:100%;height:auto;max-height:380px}
-.recursos{display:grid;grid-template-columns:repeat(3,1fr);margin-bottom:40px}
-.recurso{display:flex;gap:16px;padding:24px;background:#faf8ff;border:1px solid #ece6ff}
-.recurso+.recurso{border-left:0}
-.recurso .circulo{flex:none;width:48px;height:48px;border-radius:50%;background:#efeaff;display:grid;place-items:center;color:var(--roxo)}
-.recurso .circulo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.recurso h3{color:var(--titulo);font-size:1rem}
-.recurso p{font-size:.88rem;color:var(--suave)}
-.rodape{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:20px;padding-bottom:20px;border-top:1px solid #ece6ff;font-size:.75rem;color:var(--suave);margin-top:auto}
-.rodape nav{display:flex;gap:18px}
-.auth{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:48px;padding-top:32px;padding-bottom:48px}
-.auth h1{font-size:clamp(1.9rem,4vw,2.5rem)}
-.cartao{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:28px;max-width:460px;width:100%;justify-self:center}
-.aviso{display:flex;align-items:center;gap:8px;padding:12px 14px;margin-bottom:18px;border-radius:8px;border:1px solid #f0c9ec;background:var(--rosa);color:var(--rosa-texto);font-size:.85rem}
-.aviso svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
-label{display:block;margin:0 0 6px;color:var(--titulo);font-size:.85rem;font-weight:700}
-.campo{position:relative;margin-bottom:18px}
-.campo>svg{position:absolute;left:12px;top:50%;width:16px;height:16px;transform:translateY(-50%);fill:none;stroke:var(--suave);stroke-width:2;pointer-events:none}
-.campo input{width:100%;padding:12px 40px;border:1px solid var(--borda);border-radius:8px;font:.9rem inherit;font-family:inherit;color:var(--titulo);background:#fff}
-.campo input::placeholder{color:#a79fd0}
-.campo input:focus{outline:none;border-color:var(--roxo);box-shadow:0 0 0 3px #e4dcff}
-.olho{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;color:var(--suave);cursor:pointer}
-.olho svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
-.olho .fechado,.olho[aria-pressed="true"] .aberto{display:none}
-.olho[aria-pressed="true"] .fechado{display:inline}
-.cartao .botao{width:100%;margin-top:4px}
-.troca{text-align:center;font-size:.85rem;margin-top:18px}
-.troca a{text-decoration:underline}
-@media(max-width:820px){.hero,.auth{grid-template-columns:1fr}.hero-arte{order:-1}.recursos{grid-template-columns:1fr}.recurso+.recurso{border-left:1px solid #ece6ff;border-top:0}.auth{gap:24px}}
+/* ========================================
+   1. Identidade visual
+======================================== */
+
+:root {
+    --roxo-escuro: #32178c;
+    --roxo: #592bd4;
+    --roxo-hover: #4820b5;
+    --lilas: #ece6fc;
+    --lilas-claro: #f5f2fc;
+    --fundo: #f8f6fc;
+    --branco: #ffffff;
+    --texto: #35265e;
+    --texto-secundario: #81749e;
+    --borda: #e5def1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--fundo);
+    color: var(--texto);
+    font-family: "Nunito Sans", "Segoe UI", Arial, sans-serif;
+    line-height: 1.5;
+}
+
+h1, h2, h3, h4, p {
+    margin: 0;
+}
+
+h1, h2, h3, h4 {
+    color: var(--roxo-escuro);
+}
+
+p {
+    color: var(--texto-secundario);
+}
+
+button {
+    font: inherit;
+}
+
+form {
+    margin: 0;
+}
+
+.container {
+    width: 88%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+
+/* ========================================
+   2. Cabeçalho e logotipo
+======================================== */
+
+.cabecalho {
+    background: var(--branco);
+    border-bottom: 1px solid var(--borda);
+}
+
+.barra-superior {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--roxo-escuro);
+    font-size: 25px;
+    font-weight: 750;
+    letter-spacing: -1px;
+}
+
+.logo {
+    width: 34px;
+    height: 34px;
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--roxo-escuro);
+}
+
+.logo::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 3px solid white;
+    border-right-color: transparent;
+    border-radius: 50%;
+    transform: rotate(-35deg);
+}
+
+.logo::after {
+    content: "";
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    top: 7px;
+    right: 7px;
+    border-radius: 50%;
+    background: white;
+}
+
+
+/* ========================================
+   3. Botões
+======================================== */
+
+.botao {
+    display: inline-block;
+    padding: 13px 27px;
+    border: 1px solid var(--roxo);
+    border-radius: 7px;
+    background: var(--roxo);
+    color: var(--branco);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.botao:hover {
+    background: var(--roxo-hover);
+}
+
+.botao-secundario {
+    background: transparent;
+    color: var(--roxo);
+}
+
+.botao-secundario:hover {
+    background: var(--lilas);
+}
+
+.botao:focus-visible,
+summary:focus-visible {
+    outline: 3px solid #aa91f5;
+    outline-offset: 3px;
+}
+
+
+/* ========================================
+   4. Página inicial
+======================================== */
+
+.pagina-inicial {
+    flex: 1;
+    padding: 35px 0 60px;
+    background:
+        radial-gradient(
+            ellipse at bottom left,
+            #eae3fa 0%,
+            transparent 40%
+        ),
+        linear-gradient(
+            180deg,
+            #f9f7fc,
+            #f2edfc
+        );
+}
+
+.hero {
+    min-height: 440px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 45px;
+    padding: 35px 0;
+}
+
+.etiqueta {
+    display: inline-block;
+    padding: 4px 14px;
+    border: 1px solid #9276ce;
+    border-radius: 20px;
+    color: var(--roxo-escuro);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+}
+
+.hero h1 {
+    margin: 20px 0 15px;
+    font-size: clamp(38px, 5vw, 60px);
+    line-height: 1.08;
+    letter-spacing: -1.8px;
+}
+
+.hero-texto p {
+    max-width: 420px;
+    margin-bottom: 28px;
+    font-size: 19px;
+    color: #68549c;
+}
+
+
+/* ========================================
+   5. Ilustração bancária
+======================================== */
+
+.ilustracao {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    aspect-ratio: 1.15;
+    margin: auto;
+}
+
+.circulo-fundo {
+    position: absolute;
+    width: 88%;
+    height: 85%;
+    top: 10%;
+    left: 6%;
+    border-radius: 50%;
+    background: #e9e1fa;
+}
+
+.celular {
+    position: absolute;
+    width: 42%;
+    height: 82%;
+    top: 2%;
+    left: 24%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 6px solid var(--roxo);
+    border-radius: 30px;
+    background: #eee8fc;
+    box-shadow: inset 0 0 0 7px #f7f3ff;
+    transform: rotate(9deg);
+}
+
+.logo-ilustracao {
+    width: 52px;
+    height: 52px;
+}
+
+.logo-ilustracao::before {
+    inset: 11px;
+    border-width: 5px;
+}
+
+.logo-ilustracao::after {
+    width: 7px;
+    height: 7px;
+    top: 10px;
+    right: 10px;
+}
+
+.orbita {
+    position: absolute;
+    width: 96%;
+    height: 33%;
+    top: 48%;
+    left: 2%;
+    border: 2px solid #9774ed;
+    border-radius: 50%;
+    transform: rotate(-25deg);
+}
+
+.cartao-bancario {
+    position: absolute;
+    width: 53%;
+    height: 38%;
+    right: 4%;
+    bottom: 10%;
+    padding: 5%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-radius: 15px;
+    background: linear-gradient(
+        135deg,
+        #6339db,
+        #3e1ba9
+    );
+    color: white;
+    transform: rotate(-20deg);
+    box-shadow: 0 12px 25px #3e1ba925;
+}
+
+.cartao-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.chip {
+    width: 38px;
+    height: 27px;
+    border-radius: 5px;
+    background: #dcd1fa;
+}
+
+.aproximacao {
+    color: #c5b3f7;
+    font-size: 20px;
+    letter-spacing: 2px;
+}
+
+.cartao-linha {
+    width: 35%;
+    height: 6px;
+    border-radius: 5px;
+    background: #9a7bea;
+}
+
+.cartao-bancario strong {
+    align-self: flex-end;
+    font-size: clamp(16px, 2vw, 24px);
+}
+
+.estrela {
+    position: absolute;
+    color: #aa8ceb;
+    font-size: 25px;
+}
+
+.estrela-1 {
+    top: 4%;
+    right: 15%;
+}
+
+.estrela-2 {
+    top: 25%;
+    left: 9%;
+    color: #d8a0d3;
+    font-size: 18px;
+}
+
+.estrela-3 {
+    bottom: 30%;
+    left: 4%;
+    font-size: 18px;
+}
+
+
+/* ========================================
+   6. Cards e ícones
+======================================== */
+
+.grade-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.card {
+    padding: 24px;
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+}
+
+.informativo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.card h3 {
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.card p {
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.icone {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--lilas);
+    color: var(--roxo);
+    font-size: 23px;
+}
+
+
+/* ========================================
+   7. Área do sistema
+======================================== */
+
+.painel {
+    flex: 1;
+    padding-top: 40px;
+    padding-bottom: 50px;
+}
+
+.apresentacao {
+    margin-bottom: 28px;
+}
+
+.apresentacao h1 {
+    margin: 12px 0 5px;
+    font-size: 36px;
+    letter-spacing: -1px;
+}
+
+.apresentacao p {
+    font-size: 16px;
+}
+
+.resumo {
+    margin-bottom: 38px;
+}
+
+.indicador .icone {
+    margin-bottom: 15px;
+}
+
+.indicador h3 {
+    font-size: 15px;
+    color: var(--texto-secundario);
+}
+
+.indicador strong {
+    display: block;
+    margin-top: 3px;
+    color: var(--roxo-escuro);
+    font-size: 34px;
+    line-height: 1.3;
+}
+
+.listagem h2 {
+    font-size: 23px;
+}
+
+.descricao-secao {
+    margin: 5px 0 20px;
+    font-size: 14px;
+}
+
+
+/* ========================================
+   8. Registros expansíveis
+======================================== */
+
+.registro {
+    min-width: 0;
+    margin-bottom: 10px;
+    border: 1px solid var(--borda);
+    border-radius: 9px;
+    background: var(--branco);
+}
+
+.registro > summary {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 18px;
+    border-radius: 8px;
+    list-style: none;
+    cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+    display: none;
+}
+
+.registro > summary:hover {
+    background: var(--lilas-claro);
+}
+
+.registro > summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    margin-left: 8px;
+    border-right: 2px solid var(--roxo);
+    border-bottom: 2px solid var(--roxo);
+    transform: rotate(45deg);
+}
+
+.registro[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+.registro[open] > summary {
+    border-bottom: 1px solid var(--borda);
+}
+
+.registro-titulo {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+}
+
+.registro-titulo strong {
+    color: var(--roxo-escuro);
+    font-size: 15px;
+}
+
+.texto-secundario {
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.quantidade {
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--lilas);
+    color: var(--roxo-escuro);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.registro-conteudo {
+    padding: 20px;
+}
+
+.cliente {
+    background: var(--lilas-claro);
+}
+
+.conta {
+    background: var(--branco);
+}
+
+.cliente > summary,
+.conta > summary {
+    padding: 12px;
+}
+
+.cliente .icone,
+.conta .icone {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+}
+
+.subtitulo {
+    margin: 20px 0 12px;
+    font-size: 15px;
+    font-weight: 650;
+}
+
+
+/* ========================================
+   9. Dados bancários
+======================================== */
+
+.dados {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+    background: var(--branco);
+}
+
+.dados dt {
+    margin-bottom: 4px;
+    color: var(--texto-secundario);
+    font-size: 12px;
+}
+
+.dados dd {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.saldo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 16px;
+    padding: 20px;
+    border-radius: 8px;
+    background: var(--lilas);
+}
+
+.saldo span {
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+.saldo strong {
+    color: var(--roxo-escuro);
+    font-size: 27px;
+    overflow-wrap: anywhere;
+}
+
+.lista-pix {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-pix li {
+    padding: 9px 12px;
+    margin-bottom: 6px;
+    border-radius: 6px;
+    background: var(--lilas-claro);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.mensagem {
+    padding: 14px;
+    font-size: 13px;
+    color: var(--texto-secundario);
+}
+
+
+/* ========================================
+   10. Histórico de transações
+======================================== */
+
+.historico {
+    margin-top: 20px;
+    border: 1px solid var(--borda);
+    border-radius: 8px;
+}
+
+.historico > summary {
+    padding: 13px;
+    color: var(--roxo-escuro);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tabela-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: left;
+}
+
+th, td {
+    padding: 12px;
+    border-top: 1px solid var(--borda);
+    white-space: nowrap;
+}
+
+th {
+    background: var(--lilas-claro);
+    color: var(--roxo-escuro);
+    font-weight: 600;
+}
+
+tbody tr:hover {
+    background: var(--lilas-claro);
+}
+
+
+/* ========================================
+   11. Rodapé
+======================================== */
+
+.rodape {
+    padding: 22px 15px;
+    border-top: 1px solid var(--borda);
+    background: var(--branco);
+    color: var(--texto-secundario);
+    text-align: center;
+    font-size: 12px;
+}
+
+
+/* ========================================
+   12. Responsividade
+======================================== */
+
+@media (max-width: 800px) {
+
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 25px;
+        text-align: center;
+    }
+
+    .hero-texto p {
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .ilustracao {
+        max-width: 350px;
+    }
+
+    .grade-cards {
+        gap: 10px;
+    }
+
+    .informativo {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .container {
+        width: 92%;
+    }
+
+}
+
+@media (max-width: 520px) {
+
+    .marca {
+        font-size: 21px;
+    }
+
+    .barra-superior {
+        min-height: 68px;
+        gap: 10px;
+    }
+
+    .botao-secundario {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    .hero {
+        padding-top: 25px;
+    }
+
+    .pagina-inicial .grade-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .informativo {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .apresentacao h1 {
+        font-size: 29px;
+    }
+
+    .indicador {
+        padding: 12px;
+    }
+
+    .indicador strong {
+        font-size: 25px;
+    }
+
+    .indicador h3 {
+        font-size: 12px;
+    }
+
+    .indicador p {
+        display: none;
+    }
+
+    .indicador .icone {
+        width: 32px;
+        height: 32px;
+        font-size: 17px;
+    }
+
+    .registro > summary {
+        padding: 12px;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .registro-titulo strong {
+        font-size: 13px;
+    }
+
+    .registro > summary > .icone {
+        display: none;
+    }
+
+    .quantidade {
+        font-size: 10px;
+        padding: 4px 6px;
+    }
+
+    .registro-conteudo {
+        padding: 10px;
+    }
+
+    .dados {
+        grid-template-columns: 1fr;
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .saldo strong {
+        font-size: 23px;
+    }
+
+}

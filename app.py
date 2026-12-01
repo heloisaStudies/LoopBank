@@ -1,6 +1,6 @@
 import json
 import os
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for
 from cliente import Cliente
 from agencia import Agencia
 from conta_corrente import ContaCorrente
@@ -44,7 +44,7 @@ def salvar_dados(dados):
         json.dump(dados, f, indent=4, ensure_ascii=False)
 
 
-agencias = [] #lista para usar no sistema
+agencias = [] #lista para usar no sistema/ sistema fechado
 
 def povoarEstruturas():
     dados = carregar_dados()
@@ -56,7 +56,6 @@ def povoarEstruturas():
 
         for dadoCliente in dadoAgencia['clientes']: #usa o método que transforma para objeto
             cliente = Cliente.deDicionario(dadoCliente)
-            agencia.adicionarCliente(cliente)
             
             for dadoConta in dadoCliente['contas']:
                 if dadoConta['tipo'] == 'ContaCorrente':
@@ -102,9 +101,28 @@ def areaSistema():
     if not agencias: #se a lista tiver vazia
         return redirect(url_for('inicio')) #volta para o inicio
 
-    return render_template('sistema.html', agencias=agencias) #no caso de estiver preenchida, mostra o sistema
+    return render_template('sistema.html', agencias=agencias) #no caso de estiver preenchida, mostra o sistem
 
+@app.route('/fechar_sistema', methods=['POST'])
+def fecharSistema():
+    if agencias:
+        dados = []
 
+        for agencia in agencias: #transforma para dicionario
+            dados.append({
+                "numero": agencia.numero,
+                "nome": agencia.nome,
+                "endereco": agencia.endereco,
+                "clientes": [
+                    cliente.paraDicionario()
+                    for cliente in agencia.getClientes()
+                ]
+            })
+
+        salvar_dados(dados) #salva os dados
+        agencias.clear() #e limpa a lista
+
+    return redirect(url_for('inicio'))
 
 if __name__ == '__main__':
     app.run(debug=True)
