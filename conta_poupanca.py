@@ -7,6 +7,7 @@ class ContaPoupanca(Conta):            #cria a classe conta poupanca herdando co
         super().__init__(cliente, cpf, numeroConta, senha=senha, saldo=saldo)
         self.tipo = 'poupança'                                                       #definicao do tipo da conta
         self.taxa = taxa                                                             
+        self.taxaRendimento = taxa                                                   #mesmo valor da taxa para bater com o diagrama
         hoje_iso = date.today().isoformat()                                          
         self.dataAbertura = dataAbertura if dataAbertura else hoje_iso               #utilizacao da data informada ou data de hoje
         self.ultimoRendimento = self.dataAbertura                                    #definicao da data inicial para saber o rendimento da poupanca
@@ -22,6 +23,9 @@ class ContaPoupanca(Conta):            #cria a classe conta poupanca herdando co
         self.saldo = round(self.saldo + aumento, 2)                #soma com o saldo e arredonda o valor 
         return self.saldo                                          #retorna o saldo atualizado 
 
+    def aplicarRendimento(self):                                   #metodo com o nome do diagrama que chama o rendimento
+        return self.rendimento()
+
     def verificarRendimento(self):                                   #metodo para ver se o tempo ja é suficiente para render 
         hoje = date.today()                                         
         ultimo_rendimento_data = date.fromisoformat(self.ultimoRendimento)            
@@ -32,3 +36,14 @@ class ContaPoupanca(Conta):            #cria a classe conta poupanca herdando co
             self.ultimoRendimento = hoje.isoformat()                        #atualiza a data 
             return True                                                     #retorna True se teve rendimento e False caso contrario 
         return False
+
+    def consultarProjecaoRendimento(self, meses):                  #calcula quanto o saldo vai render na quantidade de meses informada
+        if meses <= 0:
+            return self.saldo
+        projecao = self.saldo * ((1 + self.taxa) ** meses)         #calculo de juros compostos
+        return round(projecao, 2)
+
+    def resgateTotal(self):                                        #zera a poupanca e retorna tudo que tinha nela
+        valor_resgatado = self.saldo
+        self.saldo = 0.0
+        return valor_resgatado
