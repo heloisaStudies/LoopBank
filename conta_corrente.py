@@ -10,8 +10,8 @@ class ContaExterna:  # classe simples so pra representar a conta de outro banco
         self.saldo = 0.0
 
 class ContaCorrente(Conta):
-    def __init__(self, cliente, cpf, numeroConta, senha=None, saldo=0.0, limite=500.0, tarifaMensal=20.0):
-        super().__init__(cliente, cpf, numeroConta, senha=senha, saldo=saldo)  # puxa os atributos da classe Conta
+    def __init__(self, cliente, cpf, numeroConta, saldo=0.0, limite=500.0, tarifaMensal=20.0):
+        super().__init__(cliente, cpf, numeroConta, saldo=saldo)  # puxa os atributos da classe Conta
         self.tipo = "corrente"
         self.limite = limite                          #limite de cheque especial, por padrao vem 500
         self.limiteChequeEspecial = limite          #mesmo valor do limite so pra bater com o nome do diagrama

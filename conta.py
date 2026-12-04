@@ -2,14 +2,13 @@ from datetime import date
 
 class Conta:
 
-    def __init__(self, cliente, cpf, numeroConta, senha=None, saldo=0.0, agencia=""): #construcao da classe com poo
+    def __init__(self, cliente, cpf, numeroConta, saldo=0.0, agencia=""): #construcao da classe com poo
         self.cliente = cliente
         self.cpf = cpf
         self.titular = cpf                                                #mesmo valor do cpf para funcionar com a classe Agencia
         self.numeroConta = numeroConta
         self.numero = numeroConta                                         #mesmo valor para funcionar com o removerConta do Cliente
         self.agencia = agencia                                            #numero ou nome da agencia para salvar no json
-        self.__senha = senha
         self.saldo = saldo
         self.transacoes = []
 
@@ -63,5 +62,3 @@ class Conta:
             return True
         return False
 
-    def autenticar(self, senhaDigitada):             #verifica se a senha digitada esta correta
-        return self.__senha == senhaDigitada

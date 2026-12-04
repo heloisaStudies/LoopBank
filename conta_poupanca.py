@@ -3,8 +3,8 @@ from conta import Conta                #importa a classe conta
 
 
 class ContaPoupanca(Conta):            #cria a classe conta poupanca herdando conta
-    def __init__(self, cliente, cpf, numeroConta, senha=None, saldo=0.0, taxa=0.005, dataAbertura=None):  #construção da classe 
-        super().__init__(cliente, cpf, numeroConta, senha=senha, saldo=saldo)
+    def __init__(self, cliente, cpf, numeroConta, saldo=0.0, taxa=0.005, dataAbertura=None):  #construção da classe 
+        super().__init__(cliente, cpf, numeroConta, saldo=saldo)
         self.tipo = 'poupança'                                                       #definicao do tipo da conta
         self.taxa = taxa                                                             
         self.taxaRendimento = taxa                                                   #mesmo valor da taxa para bater com o diagrama
