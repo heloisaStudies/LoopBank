@@ -12,7 +12,7 @@ class ContaExterna:  # classe simples so pra representar a conta de outro banco
 class ContaCorrente(Conta):
     def __init__(self, cliente, cpf, numeroConta, saldo=0.0, limite=500.0, tarifaMensal=20.0):
         super().__init__(cliente, cpf, numeroConta, saldo=saldo)  # puxa os atributos da classe Conta
-        self.tipo = "corrente"
+        self.tipo = "ContaCorrente"
         self.limite = limite                          #limite de cheque especial, por padrao vem 500
         self.limiteChequeEspecial = limite          #mesmo valor do limite so pra bater com o nome do diagrama
         self.tarifaMensal = tarifaMensal                #valor da taxa mensal da conta
@@ -94,3 +94,12 @@ class ContaCorrente(Conta):
             return False
         conta_destino.saldo = round(conta_destino.saldo + valor, 2)                           #soma o valor direto no saldo do objeto
         return conta_destino                                                                  # retorna o objeto da conta externa ja atualizado
+
+
+    def paraDicionario(self):
+        dados = super().paraDicionario()
+        dados["limiteChequeEspecial"] = self.limiteChequeEspecial
+        dados["tarifaMensal"] = self.tarifaMensal
+        dados["chavesPix"] = self.chavesPix
+
+        return dados

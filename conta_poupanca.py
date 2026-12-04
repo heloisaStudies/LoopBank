@@ -5,7 +5,7 @@ from conta import Conta                #importa a classe conta
 class ContaPoupanca(Conta):            #cria a classe conta poupanca herdando conta
     def __init__(self, cliente, cpf, numeroConta, saldo=0.0, taxa=0.005, dataAbertura=None):  #construção da classe 
         super().__init__(cliente, cpf, numeroConta, saldo=saldo)
-        self.tipo = 'poupança'                                                       #definicao do tipo da conta
+        self.tipo = 'ContaPoupanca'                                                       #definicao do tipo da conta
         self.taxa = taxa                                                             
         self.taxaRendimento = taxa                                                   #mesmo valor da taxa para bater com o diagrama
         hoje_iso = date.today().isoformat()                                          
@@ -47,3 +47,9 @@ class ContaPoupanca(Conta):            #cria a classe conta poupanca herdando co
         valor_resgatado = self.saldo
         self.saldo = 0.0
         return valor_resgatado
+
+    def paraDicionario(self):
+        dados = super().paraDicionario()
+        dados["taxaRendimento"] = self.taxaRendimento
+        
+        return dados

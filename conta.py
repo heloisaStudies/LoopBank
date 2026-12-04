@@ -2,7 +2,7 @@ from datetime import date
 
 class Conta:
 
-    def __init__(self, cliente, cpf, numeroConta, saldo=0.0, agencia=""): #construcao da classe com poo
+    def __init__(self, cliente, cpf, numeroConta, saldo=0.0, agencia=None): #construcao da classe com poo
         self.cliente = cliente
         self.cpf = cpf
         self.titular = cpf                                                #mesmo valor do cpf para funcionar com a classe Agencia
@@ -24,13 +24,14 @@ class Conta:
     def podeExcluir(self):                            #verifica se a conta tem saldo zerado para poder excluir
         return self.saldo == 0
 
-    def paraDicionario(self):                         #converte a conta para dicionario para salvar no json
+    def paraDicionario(self):
         return {
-            "tipo": getattr(self, "tipo", "conta"),
+            "tipo": self.tipo,
             "numero": self.numero,
             "saldo": self.saldo,
-            "agencia": self.agencia
-        }
+            "agencia": self.agencia.numero,
+            "transacoes": self.transacoes
+            }
 
     def sacar(self, valorSaque):
         if self.saldo < valorSaque or valorSaque <= 0: #retorna False se o valor do saque for maior que o saldo ou saque = 0

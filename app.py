@@ -56,24 +56,34 @@ def povoarEstruturas():
 
         for dadoCliente in dadoAgencia['clientes']: #usa o método que transforma para objeto
             cliente = Cliente.deDicionario(dadoCliente)
-            
+
             for dadoConta in dadoCliente['contas']:
+
                 if dadoConta['tipo'] == 'ContaCorrente':
-                                    conta = ContaCorrente(
-                                        dadoConta['numero'],
-                                        dadoConta['saldo'],
-                                        agencia,
-                                        dadoConta['limiteChequeEspecial'],
-                                        dadoConta['tarifaMensal'],
-                                        dadoConta['chavesPix']
-                                    )
+                        conta = ContaCorrente(
+                            cliente=dadoCliente['nome'],
+                            cpf=dadoCliente['cpf'],
+                            numeroConta=dadoConta['numero'],
+                            saldo=dadoConta['saldo'],
+                            limite=dadoConta['limiteChequeEspecial'],
+                            tarifaMensal=dadoConta['tarifaMensal']
+                        )
+
+                        conta.chavesPix = dadoConta['chavesPix']
+
 
                 elif dadoConta['tipo'] == 'ContaPoupanca':
-                    conta = ContaPoupanca(dadoConta['numero'], dadoConta['saldo'], agencia, dadoConta['taxaRendimento'])
+                        conta = ContaPoupanca(
+                            cliente=dadoCliente['nome'],
+                            cpf=dadoCliente['cpf'],
+                            numeroConta=dadoConta['numero'],
+                            saldo=dadoConta['saldo'],
+                            taxa=dadoConta['taxaRendimento']
+                        )
 
-                else:
-                    raise ValueError('Tipo de conta inválido')
-
+                else:raise ValueError(f"Tipo de conta inválido: {dadoConta['tipo']}")
+                
+                conta.agencia = agencia
                 cliente.adicionarConta(conta)
 
             agencia.adicionarCliente(cliente)
@@ -81,7 +91,7 @@ def povoarEstruturas():
         agencias.append(agencia)
 
     return agencias
-
+            
 
 @app.route('/abrir_sistema', methods=['POST'])
 def abrirSistema():
