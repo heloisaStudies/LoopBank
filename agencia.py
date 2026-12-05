@@ -14,14 +14,12 @@ class Agencia:
     def getClientes(self): #método para poder consultar/visualizar a lista de clientes
         return self.clientes #apenas devolve a lista
 
-
     def listarContas(self): #lista contas
         contasAgencia = []
         for cliente in self.clientes:   
             contasAgencia.extend(cliente.contas) #adiciona cada conta de cada cliente na lista, se o cliente tiver +1 conta são adicionada separadas
 
         return contasAgencia
-
 
     def listar_ContasPositivas(self, contasAgencia):
         contasPositivas = list(filter(lambda conta: conta.saldo > 0, contasAgencia)) #filtra as contas com saldo positivo e armazena numa lista
@@ -36,11 +34,43 @@ class Agencia:
         return False
 
     #procura as contas do cliente
-    def procurarPorConta(self, cpf): #procura uma determinada conta
-        contasAgencia = self.listarContas()
+    def procurarPorCpf(self, cpf):
+        contasAgencia = self.listarContas() 
         contasCliente = [] 
         for conta in contasAgencia:                  
             if cpf == conta.cpf: 
                 contasCliente.append(conta)
 
         return contasCliente
+
+    def procurarPorConta(self, numeroConta): #procura o cliente da conta(conta especifica)
+        contas = self.listarContas()
+        for conta in contas:
+            if conta.numeroConta == numeroConta:
+                cliente = conta.cliente
+
+                return cliente
+
+        return False
+
+    @staticmethod #não precisa acessar a instãncia, nem a classe
+    def procurarAgencia(agencias, numero): #procura uma agencia especifica
+        for agencia in agencias:
+            if agencia.numero == numero:
+                return agencia
+
+        return False
+    
+    @staticmethod
+    def listarAgencias(agencias):
+        return agencias
+    
+    @staticmethod
+    def listarClientesAgencias(agencias): #para cada agencia, pega a lista a de clientes
+        clientesAgencia = list(map(lambda agencia: agencia.clientes, agencias)) 
+
+        return clientesAgencia
+
+
+
+

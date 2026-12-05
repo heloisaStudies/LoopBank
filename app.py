@@ -98,7 +98,7 @@ def abrirSistema():
     if not agencias: #apenas se a lista estiver vazia
         agencias.extend(povoarEstruturas())
 
-    return redirect(url_for('areaSistema'))
+    return redirect(url_for('areaGerente'))
 
 
 @app.route('/') #primeira rota - pagina inicial
@@ -106,12 +106,52 @@ def inicio():
     return render_template('index.html') #devolve o arquivo html
 
 
-@app.route('/sistema')
-def areaSistema():
-    if not agencias: #se a lista tiver vazia
-        return redirect(url_for('inicio')) #volta para o inicio
+@app.route('/consultas')
+def abaConsultas():
+    if not agencias: #no caso da lista estiver vazia/sistema fechado
+        return redirect(url_for('inicio'))
+    
+    #No caso de não ter buscado ainda, vai por padrão os segundos argumentos ou seja todas as contas do banco
+    tipoBusca = request.args.get('tipo', 'Conta')
+    busca = request.args.get('busca', '')
+    filtroSaldo = request.args.get('filtro', 'Todos')
 
-    return render_template('sistema.html', agencias=agencias) #no caso de estiver preenchida, mostra o sistem
+
+    if tipoBusca == 'CPF': #procura por um cliente especifico
+         
+         for agencia in agencias:
+            cliente = agencia.procurarCliente(busca) #chama o método com o cpf digitado na busca
+
+            if cliente:
+                contasCliente = agencia.procurarPorCpf(busca) #busca=cpf, parametro necessario
+
+                #todas as contas daquele cliente
+                if filtroSaldo == 'Todos':
+
+                    return render_template('consultas.html', cliente=cliente, contas=contasCliente)
+
+                #somente as contas positivas daquele cliente
+                else: #filtro = Contas positivas
+                    contasPositivas = agencia.listar_ContasPositivas(contasCliente)
+
+                    return render_template('consultas.html', cliente=cliente, contas=contasPositivas)
+
+         return render_template('consultas.html', mensagem='Cliente não encontrado')
+
+    #procurar nas contas do banco (sem pessoa específica)
+    else: #tipo = 'Conta'
+        contas = []  
+        for agencia in agencias:
+            contas.extend(agencia.listarContas())
+
+        if filtroSaldo == 'Todos':
+            return render_template('consultas.html', contas=contas)
+    
+        else: #filtro = Contas positivas
+            contasPositivas = agencia.listar_ContasPositivas(contas)
+
+            return render_template('consultas.html', contas=contasPositivas)
+
 
 @app.route('/fechar_sistema', methods=['POST'])
 def fecharSistema():
