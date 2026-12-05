@@ -1,65 +1,38 @@
-from datetime import date
+from abc import ABC, abstractmethod                                  #importa abc pra criar a classe abstrata
 
-class Conta:
 
-    def __init__(self, cliente, cpf, numeroConta, saldo=0.0, agencia=None): #construcao da classe com poo
-        self.cliente = cliente
-        self.cpf = cpf
-        self.titular = cpf                                                #mesmo valor do cpf para funcionar com a classe Agencia
-        self.numeroConta = numeroConta
-        self.numero = numeroConta                                         #mesmo valor para funcionar com o removerConta do Cliente
-        self.agencia = agencia                                            #numero ou nome da agencia para salvar no json
-        self.saldo = saldo
-        self.transacoes = []
+class Conta(ABC):                                                    #classe base abstrata de conta
 
-    def exibirInfo(self):                             #metodo para exibir as info sem exibir a senha
-        print(f"Nome:{self.cliente}")
-        print(f"Cpf:{self.cpf}")
-        print(f"Numero da Conta:{self.numeroConta}")
-        print(f"Saldo: R${self.saldo:.2f}")
+    def __init__(self, numero, agencia, saldo=0.0):                  #construtor da classe conta
+        self._numero = numero
+        self._saldo = saldo
+        self._agencia = agencia                                      #recebe o objeto da agencia
 
-    def getSaldo(self):                               #metodo para consultar o saldo
-        return self.saldo
+    def depositar(self, valor):
+        if valor < 0.01:                                             #valor minimo pra deposito e de 1 centavo
+            raise ValueError("valor minimo para deposito e 0.01")
+        self._saldo = round(self._saldo + valor, 2)                  #aumenta o saldo e arredonda o valor
 
-    def podeExcluir(self):                            #verifica se a conta tem saldo zerado para poder excluir
-        return self.saldo == 0
+    @abstractmethod
+    def sacar(self, valor):                                          #cada tipo de conta implementa o saque do seu jeito
+        pass
 
-    def paraDicionario(self):
+    def getSaldo(self):                                              #retorna o saldo atual
+        return self._saldo
+
+    @property
+    def saldo(self):                                                 #pra funcionar com a classe Agencia
+        return self._saldo
+
+    @property
+    def numero(self):                                                #pra funcionar com o removerConta do Cliente
+        return self._numero
+
+    def paraDicionario(self):                                        #prepara os dados da conta pra salvar no json
         return {
-            "tipo": self.tipo,
-            "numero": self.numero,
-            "saldo": self.saldo,
-            "agencia": self.agencia.numero,
-            "transacoes": self.transacoes
-            }
-
-    def sacar(self, valorSaque):
-        if self.saldo < valorSaque or valorSaque <= 0: #retorna False se o valor do saque for maior que o saldo ou saque = 0
-            return False
-        else:
-            self.saldo = round(self.saldo - valorSaque, 2)
-            self.transacoes.append({                               #diminui o valor da conta a partir do saque 
-                "tipo": "Saque",
-                "valor": valorSaque,
-                "data": date.today().strftime("%d/%m/%Y")
-            })
-            return True
-
-    def depositar(self, valorDeposito):
-        if valorDeposito < 0.01:                     #valor minimo para deposito é de 1 centavo, caso seja menor retorna False
-            return False
-        else:
-            self.saldo = round(self.saldo + valorDeposito, 2)     #aumenta o valor da conta a partir do deposito
-            self.transacoes.append({
-                "tipo": "Depósito",
-                "valor": valorDeposito,
-                "data": date.today().strftime("%d/%m/%Y")
-            })
-            return True
-
-    def transferir(self, contaDestino, valor):
-        if self.sacar(valor):                        #utiliza o metodo sacar como forma de reduzir o saldo
-            contaDestino.depositar(valor)            #utiliza o metodo de depositar para poder transferir para a conta destino
-            return True
-        return False
-
+            "tipo": type(self).__name__,                             #pega o nome da classe igual o app.py espera
+            "numero": self._numero,
+            "saldo": self._saldo,
+            "agencia": getattr(self._agencia, "numero", self._agencia),  #salva so o numero da agencia
+            "transacoes": []                                         #campo de transacoes vazio pro json
+        }

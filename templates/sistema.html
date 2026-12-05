@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LoopBank | Área do gerente</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="cabecalho">
+        <div class="container barra-superior">
+
+            <div class="marca">
+                <span class="logo" aria-hidden="true"></span>
+                <span>LoopBank</span>
+            </div>
+
+            <form action="{{ url_for('fecharSistema') }}" method="POST">
+                <button type="submit" class="botao">Fechar sistema</button>
+            </form>
+
+        </div>
+    </header>
+
+    <main>
+
+        <div class="container">
+
+            <h1>Área do gerente</h1>
+
+            <p>
+                <a href="{{ url_for('abaConsultas') }}">Consultar contas</a>
+            </p>
+
+            {% for agencia in agencias %}
+
+            <section class="card">
+
+                <h2>Agência {{ agencia.numero }} - {{ agencia.nome }}</h2>
+                <p>{{ agencia.endereco }}</p>
+                <p>{{ agencia.getClientes()|length }} cliente(s)</p>
+
+                {% for cliente in agencia.getClientes() %}
+
+                <h3>{{ cliente.nome }} ({{ cliente.cpf }})</h3>
+
+                <ul>
+                    {% for conta in cliente.getContas() %}
+                    <li>
+                        {{ conta.__class__.__name__ }}
+                        nº {{ conta.numero }}
+                        - saldo R$ {{ conta.saldo|brl }}
+                    </li>
+                    {% else %}
+                    <li>Sem contas.</li>
+                    {% endfor %}
+                </ul>
+
+                {% else %}
+
+                <p>Nenhum cliente nesta agência.</p>
+
+                {% endfor %}
+
+            </section>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+    <footer class="rodape">
+        LoopBank — Sistema bancário acadêmico.
+    </footer>
+
+</body>
+</html>

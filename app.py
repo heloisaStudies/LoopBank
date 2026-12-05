@@ -61,29 +61,27 @@ def povoarEstruturas():
 
                 if dadoConta['tipo'] == 'ContaCorrente':
                         conta = ContaCorrente(
-                            cliente=dadoCliente['nome'],
-                            cpf=dadoCliente['cpf'],
-                            numeroConta=dadoConta['numero'],
+                            numero=dadoConta['numero'],
+                            agencia=agencia,  # a agencia agora entra direto no construtor
                             saldo=dadoConta['saldo'],
-                            limite=dadoConta['limiteChequeEspecial'],
+                            limiteChequeEspecial=dadoConta['limiteChequeEspecial'],
                             tarifaMensal=dadoConta['tarifaMensal']
                         )
 
-                        conta.chavesPix = dadoConta['chavesPix']
+                        for chave in dadoConta['chavesPix']:  # a lista e privada, entao cadastra uma a uma
+                            conta.cadastrarChavePix(chave)
 
 
                 elif dadoConta['tipo'] == 'ContaPoupanca':
                         conta = ContaPoupanca(
-                            cliente=dadoCliente['nome'],
-                            cpf=dadoCliente['cpf'],
-                            numeroConta=dadoConta['numero'],
+                            numero=dadoConta['numero'],
+                            agencia=agencia,
                             saldo=dadoConta['saldo'],
-                            taxa=dadoConta['taxaRendimento']
+                            taxaRendimento=dadoConta['taxaRendimento']
                         )
 
                 else:raise ValueError(f"Tipo de conta inválido: {dadoConta['tipo']}")
-                
-                conta.agencia = agencia
+
                 cliente.adicionarConta(conta)
 
             agencia.adicionarCliente(cliente)
@@ -99,6 +97,14 @@ def abrirSistema():
         agencias.extend(povoarEstruturas())
 
     return redirect(url_for('areaGerente'))
+
+
+@app.route('/gerente') #rota que faltava: o abrirSistema redireciona pra ca (url_for('areaGerente'))
+def areaGerente():
+    if not agencias: #sistema fechado volta pra pagina inicial
+        return redirect(url_for('inicio'))
+
+    return render_template('sistema.html', agencias=agencias)
 
 
 @app.route('/') #primeira rota - pagina inicial
@@ -123,7 +129,7 @@ def abaConsultas():
             cliente = agencia.procurarCliente(busca) #chama o método com o cpf digitado na busca
 
             if cliente:
-                contasCliente = agencia.procurarPorCpf(busca) #busca=cpf, parametro necessario
+                contasCliente = cliente.getContas() #pega as contas direto do cliente (a conta nao guarda mais o cpf, entao o procurarPorCpf da agencia nao serve)
 
                 #todas as contas daquele cliente
                 if filtroSaldo == 'Todos':
@@ -176,5 +182,3 @@ def fecharSistema():
 
 if __name__ == '__main__':
     app.run(debug=True)
-
-
