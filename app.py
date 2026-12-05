@@ -159,6 +159,65 @@ def abaConsultas():
             return render_template('consultas.html', contas=contasPositivas)
 
 
+#rota de clientes, para listar e buscar na lupa da tela
+@app.route('/clientes')  
+def abaClientes():      
+    if not agencias:
+        return redirect(url_for('inicio'))
+
+    busca = request.args.get('busca', '')
+    clientes = []
+    for agencia in agencias:
+        clientes.extend(agencia.buscarClientes(busca))
+
+    return render_template('clientes.html', clientes=clientes, busca=busca)
+
+
+#rota para cadastrar
+@app.route('/clientes/cadastrar', methods=['GET', 'POST'])
+def cadastrarCliente():
+    if not agencias:
+        return redirect(url_for('inicio'))
+
+    if request.method == 'GET':          #a pessoa só abriu a página
+        return render_template('cadastro_cliente.html')
+
+    nome = request.form.get('nome', '').strip()   #clicou em cadastrar
+    cpf = request.form.get('cpf', '')
+
+    #1 - o nome nao pode ficar vazio
+    if nome == '':
+        return render_template('cadastro_cliente.html', erro='Informe o nome')
+
+    #2 - pergunta ao validarCpf antes de criar o cliente
+    if not Cliente.validarCpf(cpf):
+        return render_template('cadastro_cliente.html', erro='CPF inválido')
+
+    #3 - confere se algum cliente de alguma agencia já tem esse CPF
+    jaExiste = False
+    for agencia in agencias:
+        if agencia.procurarCliente(cpf):
+            jaExiste = True
+
+    if jaExiste:
+        return render_template('cadastro_cliente.html', erro='CPF já cadastrado')
+
+    #4 - passou em tudo, então pode criar
+    cliente = Cliente(cpf, nome)
+    agencias[0].adicionarCliente(cliente)    #o cliente novo entra na 1° agência só para funcionar
+    return redirect(url_for('abaClientes'))
+
+
+#rota de excluir cliente
+@app.route('/clientes/excluir/<cpf>', methods=['POST'])
+def excluirCliente(cpf):
+    removido = False
+    for agencia in agencias:
+        if not removido:             #só tenta enquanto ainda não removeu
+            removido = agencia.removerCliente(cpf)
+    return redirect(url_for('abaClientes'))
+
+
 @app.route('/fechar_sistema', methods=['POST'])
 def fecharSistema():
     if agencias:
@@ -179,6 +238,7 @@ def fecharSistema():
         agencias.clear() #e limpa a lista
 
     return redirect(url_for('inicio'))
+
 
 if __name__ == '__main__':
     app.run(debug=True)

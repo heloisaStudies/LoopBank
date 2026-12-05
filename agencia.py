@@ -28,10 +28,28 @@ class Agencia:
 
     def procurarCliente(self, cpf): #procura um determinado cliente
         for cliente in self.clientes:
-            if cliente.cpf == cpf:
+            if cliente.mesmoCpf(cpf):
                 return cliente
 
         return False
+
+
+    def removerCliente(self, cpf):  #exclui cliente da lista de cadastros
+        for cliente in self.clientes:
+            if cliente.mesmoCpf (cpf):
+                self.clientes.remove(cliente)
+                return True
+        return False
+
+    def buscarClientes(self, termo): #busca o cliente a partir do que foi digitado
+        #termo é o que a pessoa digitar
+        termo = termo.strip().lower() #para a pesquisa nao depender de letras maiusculas ou minusculas
+        digitos = Cliente.limparCpf(termo)
+
+        return [c for c in self.clientes
+            if termo in c.nome.lower()
+            or (digitos and digitos in Cliente.limparCpf(c.cpf))]
+    
 
     #procura as contas do cliente
     def procurarPorCpf(self, cpf):
