@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block titulo %}Clientes{% endblock %}
+
+{% block conteudo %}
+<header class="lb-header lb-header-row">
+    <div>
+        <span>Área do gerente</span>
+        <h1>Clientes</h1>
+        <p>Cadastre, consulte e exclua os clientes do banco.</p>
+    </div>
+    <a href="{{ url_for('cadastrarCliente') }}" class="lb-primary lb-dark">+ Cadastrar cliente</a>
+</header>
+
+<section class="lb-panel lb-panel-busca">
+    <form class="lb-search" action="{{ url_for('abaClientes') }}" method="GET">
+        <div class="lb-field">
+            <label for="busca">Buscar por nome ou CPF</label>
+            <div class="lb-input-icon lb-icon-left">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+                <input id="busca" type="text" name="busca" value="{{ busca }}" placeholder="Digite o nome ou o CPF">
+            </div>
+        </div>
+        <button type="submit" class="lb-primary lb-dark lb-big">Buscar</button>
+        <a href="{{ url_for('abaClientes') }}" class="lb-reset lb-big">Limpar</a>
+    </form>
+</section>
+
+<section class="lb-panel lb-results lb-zebra">
+    <div class="lb-results-header">
+        <h2>Clientes do banco</h2>
+        <span>
+            {{ clientes|length }} cliente(s){% if clientes|length > 50 %} · mostrando os 50 primeiros{% endif %}
+        </span>
+    </div>
+
+    <div class="lb-table-wrap">
+        <table>
+            <thead>
+                <tr><th>Nome</th><th>CPF</th><th>Contas</th><th>Ações</th></tr>
+            </thead>
+            <tbody>
+                {% for cliente in clientes[:50] %}
+                <tr>
+                    <td>{{ cliente.nome }}</td>
+                    <td>{{ cliente.cpf }}</td>
+                    <td>{{ cliente.getContas()|length }}</td>
+                    <td>
+                        <div class="lb-actions">
+                            <a class="lb-icon-btn" title="Ver contas" aria-label="Ver contas de {{ cliente.nome }}"
+                               href="{{ url_for('abaConsultas', tipo='CPF', busca=cliente.cpf) }}">
+                                <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </a>
+                            <form action="{{ url_for('excluirCliente', cpf=cliente.cpf) }}" method="POST"
+                                  onsubmit="return confirm('Excluir este cliente e todas as contas dele?')">
+                                <button type="submit" class="lb-icon-btn lb-danger" title="Excluir" aria-label="Excluir {{ cliente.nome }}">
+                                    <svg viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" class="lb-empty">Nenhum cliente encontrado.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

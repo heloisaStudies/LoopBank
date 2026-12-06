@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Cadastrar cliente{% endblock %}
+
+{% block conteudo %}
+<header class="lb-header lb-header-row">
+    <div>
+        <span>Área do gerente</span>
+        <h1>Cadastro de cliente</h1>
+        <p>Informe o nome e o CPF do novo cliente.</p>
+    </div>
+    <a class="lb-back" href="{{ url_for('abaClientes') }}">← Voltar para clientes</a>
+</header>
+
+{% if erro %}
+<p class="lb-message" role="alert">{{ erro }}</p>
+{% endif %}
+
+<form class="lb-panel lb-form-card" action="{{ url_for('cadastrarCliente') }}" method="POST">
+    <div class="lb-field">
+        <label for="nome">Nome completo</label>
+        <div class="lb-input-icon lb-icon-right">
+            <input id="nome" type="text" name="nome" placeholder="Ex: Maria Silva Souza" required>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        </div>
+    </div>
+
+    <div class="lb-field">
+        <label for="cpf">CPF</label>
+        <div class="lb-input-icon lb-icon-right">
+            <input id="cpf" type="text" name="cpf" placeholder="000.000.000-00" required>
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
+        </div>
+    </div>
+
+    <div class="lb-form-actions">
+        <button type="reset" class="lb-reset lb-big">Limpar</button>
+        <button type="submit" class="lb-primary lb-dark lb-big">Cadastrar</button>
+    </div>
+</form>
+{% endblock %}
