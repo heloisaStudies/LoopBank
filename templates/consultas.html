@@ -3,99 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<<<<<<< Updated upstream
-
-    <title>LoopBank | Consultas</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-
-<body>
-
-    <header class="cabecalho">
-        <div class="container barra-superior">
-
-            <div class="marca">
-                <span class="logo" aria-hidden="true"></span>
-                <span>LoopBank</span>
-            </div>
-
-            <a href="{{ url_for('areaGerente') }}">Voltar</a>
-
-        </div>
-    </header>
-
-    <main>
-
-        <div class="container">
-
-            <h1>Consultas</h1>
-
-            <form action="{{ url_for('abaConsultas') }}" method="GET">
-
-                <select name="tipo">
-                    <option value="Conta" {% if request.args.get('tipo', 'Conta') == 'Conta' %}selected{% endif %}>Todas as contas</option>
-                    <option value="CPF" {% if request.args.get('tipo') == 'CPF' %}selected{% endif %}>Por CPF</option>
-                </select>
-
-                <input type="text" name="busca"
-                       placeholder="CPF (000.000.000-00)"
-                       value="{{ request.args.get('busca', '') }}">
-
-                <select name="filtro">
-                    <option value="Todos" {% if request.args.get('filtro', 'Todos') == 'Todos' %}selected{% endif %}>Todos os saldos</option>
-                    <option value="Contas positivas" {% if request.args.get('filtro') == 'Contas positivas' %}selected{% endif %}>Contas positivas</option>
-                </select>
-
-                <button type="submit" class="botao">Buscar</button>
-
-            </form>
-
-            {% if mensagem %}
-
-            <p>{{ mensagem }}</p>
-
-            {% else %}
-
-            {% if cliente %}
-            <h2>{{ cliente.nome }} ({{ cliente.cpf }})</h2>
-            {% endif %}
-
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tipo</th>
-                        <th>Número</th>
-                        <th>Saldo</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for conta in contas %}
-                    <tr>
-                        <td>{{ conta.__class__.__name__ }}</td>
-                        <td>{{ conta.numero }}</td>
-                        <td>R$ {{ conta.saldo|brl }}</td>
-                    </tr>
-                    {% else %}
-                    <tr>
-                        <td colspan="3">Nenhuma conta encontrada.</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-
-            {% endif %}
-
-        </div>
-
-    </main>
-
-    <footer class="rodape">
-        LoopBank — Sistema bancário acadêmico.
-    </footer>
-
-=======
     <title>Consultas | LoopBank</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -283,7 +190,7 @@
 
                             {% if cliente.contas %}
                                 <span class="lb-separator">|</span>
-                                Agência: {{ cliente.contas[0].agencia.numero }}
+                                Agência: {{ cliente.contas[0]._agencia.numero }}
                             {% endif %}
                         </p>
 
@@ -336,23 +243,30 @@
 
                                 <tr>
 
-                                    <td>{{ conta.numeroConta }}</td>
+                                    <td>{{ conta.numero }}</td>
 
                                     {% if not cliente %}
-                                        <td>{{ conta.cliente }}</td>
-                                        <td>{{ conta.agencia.numero }}</td>
+                                     <td>
+                                        {% for titular in conta._agencia.getClientes() %}
+                                        {% if conta in titular.contas %}
+                                        {{ titular.nome }}
+                                        {% endif %}
+                                        {% endfor %}
+                                    </td>
+                                    
+                                        <td>{{ conta._agencia.numero }}</td>
                                     {% endif %}
 
                                     <td>
-                                        {% if conta.tarifaMensal is defined %}
+                                        {% if conta.__class__.__name__ == 'ContaCorrente' %}
                                             Corrente
-                                        {% elif conta.taxa is defined
-                                            or conta.taxaRendimento is defined %}
+                                        {% elif conta.__class__.__name__ == 'ContaPoupanca' %}
                                             Poupança
-                                        {% else %}
-                                            {{ conta.tipo | default('—') }}
                                         {% endif %}
                                     </td>
+
+
+                               
 
                                     <td class="lb-money">
                                         R$ {{ conta.saldo | brl }}
@@ -383,6 +297,5 @@
 
     </main>
 
->>>>>>> Stashed changes
 </body>
 </html>
