@@ -911,3 +911,73 @@ tbody tr:hover {
 .lb-search:has(#tipo option[value="Conta"]:checked):has(#busca:not(:placeholder-shown)) .lb-filtro {
     display: none;
 }
+
+/* 17. Dashboard da visao geral */
+/* 6 colunas: os 3 primeiros cards ocupam 2 colunas cada e os 2 ultimos ocupam 3 */
+.lb-stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+.lb-stat { grid-column: span 2; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; padding: 20px 18px; background: var(--branco); border: 1px solid var(--line); border-radius: 8px; }
+.lb-stat:nth-child(n+4) { grid-column: span 3; }
+.lb-stat-icon { width: 46px; height: 46px; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: var(--lilas); color: var(--accent); }
+.lb-stat-text { min-width: 0; max-width: 100%; display: flex; flex-direction: column; gap: 2px; }
+.lb-stat-label { color: var(--muted); font-size: 13px; }
+.lb-stat-value { color: var(--roxo-escuro); font-size: 24px; font-weight: 680; letter-spacing: -.5px; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.lb-stat-value small { margin-right: 3px; color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+@media (max-width: 900px) {
+    .lb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lb-stat, .lb-stat:nth-child(n+4) { grid-column: auto; }
+    .lb-stat:last-child { grid-column: span 2; }
+}
+@media (max-width: 600px) {
+    .lb-stats { grid-template-columns: 1fr; }
+    .lb-stat, .lb-stat:last-child { grid-column: auto; flex-direction: row; align-items: center; padding: 14px; gap: 10px; }
+    .lb-stat-icon { width: 38px; height: 38px; }
+    .lb-stat-value { font-size: 20px; }
+}
+
+/* ========================================================================
+   18. Visão Geral: análise por cliente (Etapa 6)
+   Tudo restrito a .lb-analise, para não interferir nas outras páginas.
+   ======================================================================== */
+.lb-analise { margin-top: 38px; }
+.lb-analise .lb-secao { margin-bottom: 16px; }
+.lb-analise .lb-secao h2 { font-size: 24px; font-weight: 680; letter-spacing: -.6px; }
+.lb-analise .lb-secao p { margin-top: 4px; font-size: 14px; }
+
+/* título de cada bloco */
+.lb-analise .lb-painel-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.lb-analise .lb-painel-topo h2 { font-size: 18px; font-weight: 650; letter-spacing: -.3px; }
+.lb-analise .lb-painel-topo span { color: var(--muted); font-size: 13px; }
+
+/* resumo do cliente */
+.lb-analise .lb-client-acao { margin-left: auto; }
+.lb-analise .lb-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px 24px; margin: 22px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.lb-analise .lb-resumo div { min-width: 0; }
+.lb-analise .lb-resumo dt { margin-bottom: 3px; color: var(--muted); font-size: 12px; }
+.lb-analise .lb-resumo dd { margin: 0; color: var(--roxo-escuro); font-size: 19px; font-weight: 650; letter-spacing: -.3px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* lista para escolher entre vários clientes */
+.lb-analise .lb-escolha { margin: 0; padding: 0; list-style: none; }
+.lb-analise .lb-escolha a { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 13px 8px; border-bottom: 1px solid #ebe9ef; color: var(--roxo-escuro); font-size: 14px; font-weight: 600; text-decoration: none; }
+.lb-analise .lb-escolha a:hover { background: var(--lilas-claro); }
+.lb-analise .lb-escolha span { color: var(--muted); font-size: 13px; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+/* gráficos do Plotly: o SVG deles herdava as regras de ícone de .lb-layout svg; aqui são desfeitas */
+.lb-analise .lb-plotly { min-width: 0; width: 100%; margin: 0 auto 6px; }
+.lb-analise .lb-plotly svg { fill: initial; stroke: initial; stroke-width: initial; stroke-linecap: initial; stroke-linejoin: initial; }
+.lb-analise .lb-plotly .main-svg { width: 100%; height: 100%; }
+
+/* distribuição: pizza em cima, tabela das contas embaixo */
+.lb-analise .lb-distribuicao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.lb-analise .lb-distribuicao > * { min-width: 0; }
+.lb-analise .lb-distribuicao .lb-plotly { max-width: 640px; }
+
+/* extrato e estados especiais */
+.lb-analise .lb-results .lb-saida { color: #b3261e; }
+.lb-analise .lb-message { margin-top: 4px; margin-bottom: 22px; }
+.lb-analise .lb-message.lb-negativo { border-left-color: #b3261e; }
+.lb-analise .lb-vazio { padding: 28px 16px; border: 1px dashed #c9c6d0; border-radius: 6px; color: var(--muted); font-size: 14px; text-align: center; }
+
+@media (max-width: 600px) {
+    .lb-analise .lb-client-acao { margin-left: 0; }
+    .lb-analise .lb-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

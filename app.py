@@ -5,6 +5,8 @@ from cliente import Cliente
 from agencia import Agencia
 from conta_corrente import ContaCorrente
 from conta_poupanca import ContaPoupanca
+from dashboard import Dashboard
+from graficos import Relatorio
 
 
 
@@ -104,7 +106,20 @@ def areaGerente():
     if not agencias: #sistema fechado volta pra pagina inicial
         return redirect(url_for('inicio'))
 
-    return render_template('sistema.html', agencias=agencias)
+    # calcula os numeros da visao geral (clientes, contas e saldos)
+    dashboard = Dashboard(agencias).gerarDashboard()
+
+    #graficos do cliente buscado na visao geral (classe Relatorio, igual ao collab)
+    graficos = None
+    termo = request.args.get('cliente', '').strip()
+    if termo:
+        encontrados = []
+        for agencia in agencias:
+            encontrados.extend(agencia.buscarClientes(termo))
+        if len(encontrados) == 1: #só desenha quando a busca acha um unico cliente
+            graficos = Relatorio(encontrados[0]).gerar_graficos()
+
+    return render_template('sistema.html', agencias=agencias, dashboard=dashboard, graficos=graficos)
 
 
 @app.route('/') #primeira rota - pagina inicial

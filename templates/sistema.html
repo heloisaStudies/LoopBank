@@ -1,83 +1,367 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
+{% block titulo %}Visão Geral{% endblock %}
 
-    <title>LoopBank | Área do gerente</title>
+{% block conteudo %}
+<header class="lb-header">
+    <span>Área do gerente</span>
+    <h1>Visão Geral do Banco</h1>
+    <p>Acompanhe os números principais do LoopBank.</p>
+</header>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-</head>
+<!-- cards do dashboard, os valores vem do dicionario "dashboard" que a rota manda -->
+<section class="lb-stats" aria-label="Indicadores do banco">
 
-<body>
+    <!-- numero de clientes -->
+    <article class="lb-stat">
+        <span class="lb-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 3 5v2"/></svg>
+        </span>
+        <div class="lb-stat-text">
+            <span class="lb-stat-label">Nº de clientes</span>
+            <strong class="lb-stat-value">{{ dashboard.totalClientes }}</strong>
+        </div>
+    </article>
 
-    <header class="cabecalho">
-        <div class="container barra-superior">
+    <!-- numero de contas -->
+    <article class="lb-stat">
+        <span class="lb-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+        </span>
+        <div class="lb-stat-text">
+            <span class="lb-stat-label">Nº de contas</span>
+            <strong class="lb-stat-value">{{ dashboard.totalContas }}</strong>
+        </div>
+    </article>
 
-            <div class="marca">
-                <span class="logo" aria-hidden="true"></span>
-                <span>LoopBank</span>
+    <!-- saldo total -->
+    <article class="lb-stat">
+        <span class="lb-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>
+        </span>
+        <div class="lb-stat-text">
+            <span class="lb-stat-label">Saldo total</span>
+            <strong class="lb-stat-value"><small>R$</small>{{ dashboard.totalSaldo|brl }}</strong>
+        </div>
+    </article>
+
+    <!-- maior saldo -->
+    <article class="lb-stat">
+        <span class="lb-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 20V5"/><path d="m5 12 7-7 7 7"/></svg>
+        </span>
+        <div class="lb-stat-text">
+            <span class="lb-stat-label">Maior saldo</span>
+            <strong class="lb-stat-value"><small>R$</small>{{ dashboard.maiorSaldo|brl }}</strong>
+        </div>
+    </article>
+
+    <!-- saldo medio -->
+    <article class="lb-stat">
+        <span class="lb-stat-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 20v-8M12 20V5M19 20v-11"/></svg>
+        </span>
+        <div class="lb-stat-text">
+            <span class="lb-stat-label">Saldo médio</span>
+            <strong class="lb-stat-value"><small>R$</small>{{ dashboard.saldoMedio|brl }}</strong>
+        </div>
+    </article>
+
+</section>
+
+
+{# =====================================================================
+   ANÁLISE POR CLIENTE (Etapa 6 - Pessoa 1)
+   Nada aqui altera o backend: a busca usa agencia.buscarClientes(), os
+   dados vêm de cliente.getContas() e conta.getTransacoes(), e os gráficos
+   são SVG montados pelo próprio Jinja (sem JavaScript).
+   ===================================================================== #}
+
+{# --- 1. busca: mesma regra da aba Clientes (nome ou CPF) --- #}
+{% set termo = request.args.get('cliente', '')|trim %}
+{% set encontrados = [] %}
+{% if termo %}
+    {% for agencia in agencias %}
+        {% for c in agencia.buscarClientes(termo) %}
+            {% set _ = encontrados.append({'cliente': c, 'agencia': agencia}) %}
+        {% endfor %}
+    {% endfor %}
+{% endif %}
+
+<div class="lb-analise" id="analise">
+
+    <div class="lb-secao">
+        <h2>Análise por cliente</h2>
+        <p>Busque pelo nome ou pelo CPF para ver o patrimônio, as movimentações e a tendência do saldo.</p>
+    </div>
+
+    <section class="lb-panel lb-panel-busca">
+        <form class="lb-search" action="{{ url_for('areaGerente') }}#analise" method="GET">
+            <div class="lb-field">
+                <label for="cliente">Nome ou CPF do cliente</label>
+                <div class="lb-input-icon lb-icon-left">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+                    <input id="cliente" type="text" name="cliente" value="{{ termo }}" placeholder="Digite o nome ou o CPF" required>
+                </div>
+            </div>
+            <button type="submit" class="lb-primary lb-dark lb-big">Analisar</button>
+            <a href="{{ url_for('areaGerente') }}" class="lb-reset lb-big">Limpar</a>
+        </form>
+    </section>
+
+    {% if termo %}
+
+        {% if not encontrados %}
+
+            <div class="lb-message" role="status">
+                Nenhum cliente encontrado para “{{ termo }}”. Confira o nome ou o CPF e tente de novo.
             </div>
 
-            <form action="{{ url_for('fecharSistema') }}" method="POST">
-                <button type="submit" class="botao">Fechar sistema</button>
-            </form>
+        {% elif encontrados|length > 1 %}
 
-        </div>
-    </header>
-
-    <main>
-
-        <div class="container">
-
-            <h1>Área do gerente</h1>
-
-            <p>
-                <a href="{{ url_for('abaConsultas') }}">Consultar contas</a>
-            </p>
-
-            {% for agencia in agencias %}
-
-            <section class="card">
-
-                <h2>Agência {{ agencia.numero }} - {{ agencia.nome }}</h2>
-                <p>{{ agencia.endereco }}</p>
-                <p>{{ agencia.getClientes()|length }} cliente(s)</p>
-
-                {% for cliente in agencia.getClientes() %}
-
-                <h3>{{ cliente.nome }} ({{ cliente.cpf }})</h3>
-
-                <ul>
-                    {% for conta in cliente.getContas() %}
+            <section class="lb-panel">
+                <div class="lb-painel-topo">
+                    <h2>Mais de um cliente encontrado</h2>
+                    <span>{{ encontrados|length }} resultado(s). Escolha um para continuar.</span>
+                </div>
+                <ul class="lb-escolha">
+                    {% for item in encontrados[:20] %}
                     <li>
-                        {{ conta.__class__.__name__ }}
-                        nº {{ conta.numero }}
-                        - saldo R$ {{ conta.saldo|brl }}
+                        <a href="{{ url_for('areaGerente', cliente=item.cliente.cpf, _anchor='analise') }}">
+                            {{ item.cliente.nome }}
+                            <span>CPF {{ item.cliente.cpf }} | Agência {{ item.agencia.numero }}</span>
+                        </a>
                     </li>
-                    {% else %}
-                    <li>Sem contas.</li>
                     {% endfor %}
                 </ul>
-
-                {% else %}
-
-                <p>Nenhum cliente nesta agência.</p>
-
-                {% endfor %}
-
+                {% if encontrados|length > 20 %}
+                <p class="lb-hint">Mostrando os 20 primeiros. Refine a busca para ver os demais.</p>
+                {% endif %}
             </section>
 
+        {% else %}
+
+            {# --- 2. cliente escolhido e dados-base --- #}
+            {% set cliente = encontrados[0].cliente %}
+            {% set agenciaCliente = encontrados[0].agencia %}
+            {% set contas = cliente.getContas() %}
+            {% set qtdContas = contas|length %}
+
+            {% set base = namespace(v=0) %}
+            {% for c in contas %}
+                {% if c.saldo > 0 %}{% set base.v = base.v + c.saldo %}{% endif %}
             {% endfor %}
+            {% set patrimonio = contas|sum(attribute='saldo') %}
 
-        </div>
+            {# todas as transações do cliente, guardando de qual conta veio cada uma #}
+            {% set todas = [] %}
+            {% for c in contas %}
+                {% for t in c.getTransacoes() %}
+                    {% set _ = todas.append({'conta': c, 'tr': t}) %}
+                {% endfor %}
+            {% endfor %}
+            {% set ordenadas = todas|sort(attribute='tr.data') %}
 
-    </main>
+            {% set nomesTipo = {'deposito': 'Depósito', 'saque': 'Saque', 'rendimento': 'Rendimento', 'tarifa': 'Tarifa mensal', 'resgate': 'Resgate'} %}
 
-    <footer class="rodape">
-        LoopBank — Sistema bancário acadêmico.
-    </footer>
+            {# --- 3. relatório resumido do cliente --- #}
+            <section class="lb-panel">
+                <div class="lb-client">
+                    <div class="lb-avatar">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <circle cx="12" cy="7" r="4"/>
+                            <path d="M4 22v-3a8 8 0 0 1 16 0v3z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="lb-hint">Cliente selecionado</span>
+                        <h2>{{ cliente.nome }}</h2>
+                        <p>
+                            CPF: {{ cliente.cpf }}
+                            <span class="lb-separator">|</span>
+                            Agência: {{ agenciaCliente.numero }}
+                        </p>
+                    </div>
+                    <a class="lb-reset lb-client-acao"
+                       href="{{ url_for('abaConsultas', tipo='CPF', busca=cliente.cpf) }}">Ver em Consultas</a>
+                </div>
 
-</body>
-</html>
+                {% if qtdContas > 0 %}
+                <dl class="lb-resumo">
+                    <div>
+                        <dt>Patrimônio total</dt>
+                        <dd>R$ {{ patrimonio|brl }}</dd>
+                    </div>
+                    <div>
+                        <dt>Contas</dt>
+                        <dd>{{ qtdContas }}</dd>
+                    </div>
+                    <div>
+                        <dt>Maior saldo</dt>
+                        <dd>R$ {{ (contas|map(attribute='saldo')|max)|brl }}</dd>
+                    </div>
+                    <div>
+                        <dt>Menor saldo</dt>
+                        <dd>R$ {{ (contas|map(attribute='saldo')|min)|brl }}</dd>
+                    </div>
+                    <div>
+                        <dt>Saldo médio</dt>
+                        <dd>R$ {{ (patrimonio / qtdContas)|brl }}</dd>
+                    </div>
+                </dl>
+                {% endif %}
+            </section>
+
+            {% if qtdContas == 0 %}
+
+                <div class="lb-message" role="status">
+                    Este cliente ainda não tem contas. Os gráficos aparecem quando houver pelo menos uma conta.
+                </div>
+
+            {% else %}
+
+                {# --- 4. gráfico de pizza: distribuição do patrimônio --- #}
+                <section class="lb-panel">
+                    <div class="lb-painel-topo">
+                        <h2>Distribuição do patrimônio</h2>
+                        <span>Participação de cada conta no saldo positivo do cliente</span>
+                    </div>
+
+                    <div class="lb-distribuicao">
+
+                        {# gráfico de pizza: Relatorio.plot_distribuicao_contas (graficos.py), igual ao do Colab #}
+                        {% if graficos and graficos.pizza %}
+                        <div class="lb-plotly">{{ graficos.pizza|safe }}</div>
+                        {% else %}
+                        <p class="lb-vazio">Nenhuma conta com saldo positivo para distribuir.</p>
+                        {% endif %}
+
+                        <div class="lb-results">
+                            <div class="lb-table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Conta</th>
+                                            <th scope="col">Tipo</th>
+                                            <th scope="col" class="lb-money">Saldo</th>
+                                            <th scope="col" class="lb-money">Participação</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for c in contas %}
+                                        <tr>
+                                            <td>
+                                                {{ c.numero }}
+                                            </td>
+                                            <td>
+                                                {% if c.__class__.__name__ == 'ContaCorrente' %}Corrente
+                                                {% elif c.__class__.__name__ == 'ContaPoupanca' %}Poupança{% endif %}
+                                            </td>
+                                            <td class="lb-money">R$ {{ c.saldo|brl }}</td>
+                                            <td class="lb-money">
+                                                {% if c.saldo > 0 %}{{ ('%.1f'|format(c.saldo / base.v * 100))|replace('.', ',') }}%{% else %}fora do gráfico{% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                {# --- 5. gráfico de barras: Relatorio.plot_movimentacao_mensal --- #}
+                <section class="lb-panel">
+                    <div class="lb-painel-topo">
+                        <h2>Movimentação mensal</h2>
+                        <span>Entradas (depósitos e rendimentos) e saídas (saques, tarifas e resgates)</span>
+                    </div>
+                    {% if graficos and graficos.barras %}
+                        <div class="lb-plotly">{{ graficos.barras|safe }}</div>
+                    {% else %}
+                        <p class="lb-vazio">Ainda não há movimentações registradas para este cliente. O gráfico aparece quando houver depósitos, saques, rendimentos ou tarifas.</p>
+                    {% endif %}
+                </section>
+
+                {# --- 6. gráfico de linhas: Relatorio.plot_evolucao_temporal --- #}
+                <section class="lb-panel">
+                    <div class="lb-painel-topo">
+                        <h2>Evolução do saldo</h2>
+                        <span>Saldo do cliente após cada movimentação</span>
+                    </div>
+                    {% if graficos and graficos.linha %}
+                        <div class="lb-plotly">{{ graficos.linha|safe }}</div>
+                    {% else %}
+                        <p class="lb-vazio">Ainda não há movimentações registradas para este cliente. A evolução do saldo aparece quando houver histórico.</p>
+                    {% endif %}
+                </section>
+
+                {# --- 7. regressão linear (statsmodels): Relatorio.analisar_tendencia --- #}
+                <section class="lb-panel">
+                    <div class="lb-painel-topo">
+                        <h2>Tendência de saldo</h2>
+                        <span>Regressão linear simples (mínimos quadrados ordinários)</span>
+                    </div>
+                    {% if graficos and graficos.tendencia %}
+                        <div class="lb-plotly">{{ graficos.tendencia|safe }}</div>
+                        <div class="lb-message{% if graficos.diagnostico.sinal == 'negativa' %} lb-negativo{% endif %}" role="status">
+                            {{ graficos.diagnostico.texto }}
+                        </div>
+                    {% elif ordenadas %}
+                        <div class="lb-message" role="status">
+                            Tendência indisponível: a regressão linear precisa de movimentações em pelo menos dois dias diferentes.
+                        </div>
+                    {% else %}
+                        <p class="lb-vazio">Ainda não há movimentações registradas para este cliente. A tendência aparece quando houver histórico.</p>
+                    {% endif %}
+                </section>
+
+                {# --- 8. extrato consolidado --- #}
+                <section class="lb-panel lb-results">
+                    <div class="lb-results-header">
+                        <h2>Movimentações do cliente</h2>
+                        <span>
+                            {{ ordenadas|length }} movimentação(ões){% if ordenadas|length > 50 %} | mostrando as 50 mais recentes{% endif %}
+                        </span>
+                    </div>
+
+                    <div class="lb-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Data</th>
+                                    <th scope="col">Conta</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col" class="lb-money">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in (ordenadas|reverse|list)[:50] %}
+                                <tr>
+                                    <td>{{ item.tr.data[8:10] }}/{{ item.tr.data[5:7] }}/{{ item.tr.data[:4] }}</td>
+                                    <td>{{ item.conta.numero }}</td>
+                                    <td>{{ nomesTipo.get(item.tr.tipo, item.tr.tipo|capitalize) }}</td>
+                                    {% if item.tr.ehEntrada() %}
+                                        <td class="lb-money">+ R$ {{ item.tr.valor|brl }}</td>
+                                    {% else %}
+                                        <td class="lb-money lb-saida">− R$ {{ item.tr.valor|brl }}</td>
+                                    {% endif %}
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="lb-empty">Nenhuma movimentação registrada para este cliente.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            {% endif %}
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+{% endblock %}
