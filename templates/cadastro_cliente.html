@@ -32,6 +32,16 @@
         </div>
     </div>
 
+        <div class="lb-field">
+        <label for="agencia">Agência</label>
+        <select id="agencia" name="agencia" required>
+            <option value="" disabled selected>Selecione a agência</option>
+            {% for agencia in agencias %}
+            <option value="{{ agencia.numero }}">Agência {{ agencia.numero }} - {{ agencia.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
     <div class="lb-form-actions">
         <button type="reset" class="lb-reset lb-big">Limpar</button>
         <button type="submit" class="lb-primary lb-dark lb-big">Cadastrar</button>

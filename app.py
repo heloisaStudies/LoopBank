@@ -194,31 +194,39 @@ def cadastrarCliente():
         return redirect(url_for('inicio'))
 
     if request.method == 'GET':          #a pessoa só abriu a página
-        return render_template('cadastro_cliente.html')
+        return render_template('cadastro_cliente.html', agencias=agencias)
 
     nome = request.form.get('nome', '').strip()   #clicou em cadastrar
     cpf = request.form.get('cpf', '')
+    numeroAgencia = request.form.get('agencia', '')
 
-    #1 - o nome nao pode ficar vazio
+    #procura a agencia escolhida (devolve False se não achar)
+    agencia = Agencia.procurarAgencia(agencias, numeroAgencia)
+
+    #1 - a agencia precisa existir
+    if not agencia:
+        return render_template('cadastro_cliente.html', erro='Escolha uma agência', agencias=agencias)
+
+    #2 - o nome nao pode ficar vazio
     if nome == '':
-        return render_template('cadastro_cliente.html', erro='Informe o nome')
+        return render_template('cadastro_cliente.html', erro='Informe o nome', agencias=agencias)
 
-    #2 - pergunta ao validarCpf antes de criar o cliente
+    #3 - pergunta ao validarCpf antes de criar o cliente
     if not Cliente.validarCpf(cpf):
-        return render_template('cadastro_cliente.html', erro='CPF inválido')
+        return render_template('cadastro_cliente.html', erro='CPF inválido', agencias=agencias)
 
-    #3 - confere se algum cliente de alguma agencia já tem esse CPF
+    #4 - confere se algum cliente de alguma agencia já tem esse CPF
     jaExiste = False
-    for agencia in agencias:
-        if agencia.procurarCliente(cpf):
+    for a in agencias:
+        if a.procurarCliente(cpf):
             jaExiste = True
 
     if jaExiste:
-        return render_template('cadastro_cliente.html', erro='CPF já cadastrado')
+        return render_template('cadastro_cliente.html', erro='CPF já cadastrado', agencias=agencias)
 
-    #4 - passou em tudo, então pode criar
+    #5 - passou em tudo, entao pode criar
     cliente = Cliente(cpf, nome)
-    agencias[0].adicionarCliente(cliente)    #o cliente novo entra na 1° agência só para funcionar
+    agencia.adicionarCliente(cliente)     #entra na agencia escolhida
     return redirect(url_for('abaClientes', busca=cliente.cpf))  #para ver o resultado na hora
 
 
