@@ -870,3 +870,38 @@ tbody tr:hover {
 @media (prefers-reduced-motion: reduce) {
     .lb-layout *, .botao { transition: none; }
 }
+
+/* 16. Clientes */
+.lb-header-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.lb-dark { background: #44256e; border-color: #44256e; color: white; }
+.lb-dark:hover { background: var(--roxo-escuro); }
+.lb-big { min-height: 50px; padding: 10px 26px; }
+.lb-back { color: var(--roxo-escuro); font-weight: 600; font-size: 15px; text-decoration: none; padding-top: 6px; }
+.lb-back:hover { text-decoration: underline; }
+
+/* campos com ícone dentro */
+.lb-input-icon { position: relative; }
+.lb-input-icon svg { position: absolute; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.lb-icon-left svg { left: 14px; }
+.lb-icon-right svg { right: 14px; }
+.lb-field .lb-input-icon input { min-height: 50px; border-color: var(--roxo-escuro); }
+.lb-field .lb-icon-left input { padding-left: 42px; }
+.lb-field .lb-icon-right input { padding-right: 44px; }
+
+/* busca e tabela */
+.lb-panel-busca { box-shadow: 0 4px 14px #56358D14; }
+.lb-zebra td { padding-top: 20px; padding-bottom: 20px; font-size: 15px; }
+.lb-zebra tbody tr:nth-child(even) { background: var(--lilas-claro); }
+.lb-zebra tbody tr:hover { background: var(--lilas); }
+
+/* ações da tabela */
+.lb-actions { display: flex; align-items: center; gap: 6px; }
+.lb-icon-btn { width: 34px; height: 34px; display: inline-grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--roxo); cursor: pointer; text-decoration: none; transition: background .15s; }
+.lb-icon-btn:hover { background: var(--lilas); }
+.lb-icon-btn.lb-danger { color: #b3261e; }
+.lb-icon-btn.lb-danger:hover { background: #fbe9e7; }
+
+/* cartão do cadastro */
+.lb-form-card { display: flex; flex-direction: column; gap: 22px; padding: 28px; border-radius: 12px; box-shadow: 0 8px 24px #56358D1A; }
+.lb-form-card .lb-field { flex: none; }
+.lb-form-actions { display: flex; justify-content: flex-end; gap: 12px; }
