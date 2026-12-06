@@ -13,10 +13,12 @@ class ContaCorrente(Conta):
         if valor <= 0 or valor > disponivel:
             return False
         self._saldo = round(self._saldo - valor, 2)
+        self._registrar("saque", valor)                           #só registra quando o saque realmente aconteceu
         return True
 
     def cobrarTarifaMensal(self):
         self._saldo = round(self._saldo - self.__tarifaMensal, 2)  #desconta a tarifa direto do saldo
+        self._registrar("tarifa", self.__tarifaMensal)              #a tarifa tambem aparece no extrato
 
     def emitirExtrato(self):
         disponivel = self._saldo + self.__limiteChequeEspecial

@@ -10,6 +10,7 @@ class ContaPoupanca(Conta):
         if valor <= 0 or valor > self._saldo:  #poupanca nao tem limite, so pode sacar o valor que tem disponivel 
             return False
         self._saldo = round(self._saldo - valor, 2)
+        self._registrar("saque", valor)   #registra o saque
         return True
 
     def paraDicionario(self):                                          #junta os dados da conta pai com a taxa da poupanca pra salvar no json
@@ -18,8 +19,10 @@ class ContaPoupanca(Conta):
         return dados
 
     def aplicarRendimento(self):
-        aumento = self._saldo * self.__taxaRendimento  #calcula o rendimento do mes
+        aumento = round(self._saldo * self.__taxaRendimento, 2)   #arredonda antes de calcular, pro historico bater com o saldo
         self._saldo = round(self._saldo + aumento, 2)
+        self._registrar("rendimento", aumento)                     #o rendimento do mês entra como entrada
+
 
     def consultarProjecaoRendimento(self, meses):
         if meses <= 0:
@@ -30,4 +33,7 @@ class ContaPoupanca(Conta):
     def resgateTotal(self):
         valor = self._saldo  #guarda o que tinha na conta
         self._saldo = 0.0    #zera a poupanca
+
+        if valor > 0:                                    #não registra resgate de zero
+            self._registrar("resgate", valor)
         return valor
