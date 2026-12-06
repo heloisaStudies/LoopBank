@@ -205,7 +205,7 @@ def cadastrarCliente():
     #4 - passou em tudo, então pode criar
     cliente = Cliente(cpf, nome)
     agencias[0].adicionarCliente(cliente)    #o cliente novo entra na 1° agência só para funcionar
-    return redirect(url_for('abaClientes'))
+    return redirect(url_for('abaClientes', busca=cliente.cpf))  #para ver o resultado na hora
 
 
 #rota de excluir cliente

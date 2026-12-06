@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}{% endblock %} | LoopBank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="lb-layout">
+
+    <aside class="lb-sidebar">
+
+        <a class="lb-logo" href="{{ url_for('areaGerente') }}">
+            <span class="lb-logo-icon"><svg viewBox="0 0 64 36" aria-hidden="true" focusable="false"><path d="M32 18C24 7 19 5 13 7C-1 11 3 30 15 29C23 29 28 21 32 18C40 7 45 5 51 7C65 11 61 30 49 29C41 29 36 21 32 18Z"/></svg></span>
+            LoopBank
+        </a>
+
+        <nav aria-label="Menu gerencial">
+
+            <a href="{{ url_for('areaGerente') }}"
+               class="{% if request.endpoint == 'areaGerente' %}lb-active{% endif %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10l9-7 9 7v11h-6v-7H9v7H3z"/></svg>
+                Visão Geral
+            </a>
+
+            <a href="{{ url_for('abaClientes') }}"
+               class="{% if request.endpoint in ['abaClientes', 'cadastrarCliente'] %}lb-active{% endif %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 3a4 4 0 0 1 0 8m2 3a6 6 0 0 1 3 5v2"/></svg>
+                Clientes
+            </a>
+
+            <a href="{{ url_for('abaConsultas') }}"
+               class="{% if request.endpoint == 'abaConsultas' %}lb-active{% endif %}">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                Consultas
+            </a>
+
+        </nav>
+
+        <form class="lb-exit" action="{{ url_for('fecharSistema') }}" method="POST">
+            <button type="submit">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 3H3v18h7m4-14 5 5-5 5m-7-5h12"/></svg>
+                Sair
+            </button>
+        </form>
+
+    </aside>
+
+    <main class="lb-main">
+        {% block conteudo %}{% endblock %}
+    </main>
+
+</body>
+</html>
