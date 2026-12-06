@@ -11,6 +11,8 @@
 
     {% set tipo = request.args.get('tipo', 'Conta') %}
     {% set filtro = request.args.get('filtro', 'Todos') %}
+    {% set contaEspecifica = conta is defined and conta is not none %}
+    {% set contasExibidas = [conta] if contaEspecifica else contas | default([]) %}
 
     <!-- MENU LATERAL -->
     <aside class="lb-sidebar">
@@ -102,25 +104,24 @@
 
                 </div>
 
-                <!-- CPF -->
-                <div class="lb-field lb-cpf">
+                <!-- CPF OU NÚMERO DA CONTA -->
+                <div class="lb-field">
 
-                    <label for="busca">CPF</label>
+                    <label for="busca">CPF ou nº da conta</label>
 
                     <input
                         id="busca"
                         name="busca"
                         type="text"
                         inputmode="numeric"
-                        placeholder="Digite o CPF"
-                        maxlength="14"
+                        placeholder="Digite o CPF ou nº da conta"
                         value="{{ request.args.get('busca', '') }}"
                     >
 
                 </div>
 
                 <!-- FILTRO DE SALDO -->
-                <div class="lb-field">
+                <div class="lb-field lb-filtro">
 
                     <label for="filtro">Filtro de saldo</label>
 
@@ -150,13 +151,15 @@
 
             </form>
 
+            <div>
             <p class="lb-hint">
-                Preencha o CPF apenas para consultar um cliente específico.
+                Selecione o tipo de busca. Para listar todas as contas do banco, selecione Contas do banco e deixe a busca vazia. O filtro de saldo não se aplica à busca por número da conta.
             </p>
+            </div>
 
         </section>
 
-        <!-- CLIENTE NÃO ENCONTRADO -->
+        <!-- MENSAGEM DA CONSULTA -->
         {% if mensagem %}
 
             <div class="lb-message">
@@ -180,7 +183,7 @@
                     <div>
 
                         <span class="lb-hint">
-                            Cliente encontrado
+                            {{ "Titular da conta" if contaEspecifica else "Cliente encontrado" }}
                         </span>
 
                         <h2>{{ cliente.nome }}</h2>
@@ -188,7 +191,10 @@
                         <p>
                             CPF: {{ cliente.cpf }}
 
-                            {% if cliente.contas %}
+                            {% if contaEspecifica %}
+                                <span class="lb-separator">|</span>
+                                Agência: {{ conta._agencia.numero }}
+                            {% elif cliente.contas %}
                                 <span class="lb-separator">|</span>
                                 Agência: {{ cliente.contas[0]._agencia.numero }}
                             {% endif %}
@@ -206,7 +212,9 @@
                 <div class="lb-results-header">
 
                     <h2>
-                        {% if cliente %}
+                        {% if contaEspecifica %}
+                            Conta encontrada
+                        {% elif cliente %}
                             Contas do cliente
                         {% else %}
                             Contas do banco
@@ -214,7 +222,7 @@
                     </h2>
 
                     <span>
-                        {{ contas | default([]) | length }} conta(s)
+                        {{ contasExibidas | length }} conta(s)
                     </span>
 
                 </div>
@@ -239,7 +247,7 @@
 
                         <tbody>
 
-                            {% for conta in contas | default([]) %}
+                            {% for conta in contasExibidas %}
 
                                 <tr>
 

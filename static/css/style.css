@@ -905,3 +905,8 @@ tbody tr:hover {
 .lb-form-card { display: flex; flex-direction: column; gap: 22px; padding: 28px; border-radius: 12px; box-shadow: 0 8px 24px #56358D1A; }
 .lb-form-card .lb-field { flex: none; }
 .lb-form-actions { display: flex; justify-content: flex-end; gap: 12px; }
+
+/* CONSULTAS - Ocultar filtro na busca por número da conta */
+.lb-search:has(#tipo option[value="Conta"]:checked):has(#busca:not(:placeholder-shown)) .lb-filtro {
+    display: none;
+}

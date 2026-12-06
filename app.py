@@ -144,19 +144,33 @@ def abaConsultas():
 
          return render_template('consultas.html', mensagem='Cliente não encontrado')
 
-    #procurar nas contas do banco (sem pessoa específica)
+    #procurar nas contas do banco
     else: #tipo = 'Conta'
-        contas = []  
-        for agencia in agencias:
-            contas.extend(agencia.listarContas())
 
-        if filtroSaldo == 'Todos':
-            return render_template('consultas.html', contas=contas)
-    
-        else: #filtro = Contas positivas
-            contasPositivas = agencia.listar_ContasPositivas(contas)
+        if busca: #se buscou com o número da conta
 
-            return render_template('consultas.html', contas=contasPositivas)
+            for agencia in agencias:#usa o metódo para pegar as contas do banco
+                conta, cliente = agencia.procurarPorConta(busca) #pega o cliente da conta e a conta correspodente ao numero
+
+                if cliente and conta: #achou o cliente e a conta
+
+                    return render_template('consultas.html', conta=conta, cliente=cliente)
+
+                return render_template('consultas.html', mensagem='Conta não encontrada') #não achou
+                        
+        else: #no caso de não buscar nada ou buscar/filtrar sem a conta
+            
+            contas = []
+            for agencia in agencias:
+                contas.extend(agencia.listarContas())
+
+            if filtroSaldo == 'Todos':
+                return render_template('consultas.html', contas=contas)
+            
+            else: #filtro = Contas positivas
+                contasPositivas = agencia.listar_ContasPositivas(contas)
+                
+                return render_template('consultas.html', contas=contasPositivas)
 
 
 #rota de clientes, para listar e buscar na lupa da tela

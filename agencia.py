@@ -52,13 +52,17 @@ class Agencia:
 
     #procura o cliente da conta(conta especifica)
     def procurarPorConta(self, numeroConta):
+        numeroConta = str(numeroConta).replace('-', '').replace('.', '').strip()
         for cliente in self.clientes: #procura em cada cliente do banco
+            
             for conta in cliente.getContas(): #acessa a conta do cliente pela lista de contas do banco
-                if conta.numero == numeroConta: #se o numero que você quer, é igual o da conta
 
-                    return cliente #retorna o cliente da conta
+                numero = str(conta.numero).replace('-', '').replace('.', '').strip()
+                if numero == numeroConta: #se o numero que você quer, é igual o da conta
 
-        return False
+                    return conta, cliente #retorna o cliente da conta
+
+        return False, False
 
     @staticmethod #não precisa acessar a instãncia, nem a classe
     def procurarAgencia(agencias, numero): #procura uma agencia especifica
