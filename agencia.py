@@ -26,7 +26,7 @@ class Agencia:
 
         return contasPositivas
 
-    def procurarCliente(self, cpf): #procura um determinado cliente
+    def procurarCliente(self, cpf): #procura um determinado cliente (procura por cpf)
         for cliente in self.clientes:
             if cliente.mesmoCpf(cpf):
                 return cliente
@@ -49,25 +49,14 @@ class Agencia:
         return [c for c in self.clientes
             if termo in c.nome.lower()
             or (digitos and digitos in Cliente.limparCpf(c.cpf))]
-    
 
-    #procura as contas do cliente
-    def procurarPorCpf(self, cpf):
-        contasAgencia = self.listarContas() 
-        contasCliente = [] 
-        for conta in contasAgencia:                  
-            if cpf == conta.cpf: 
-                contasCliente.append(conta)
+    #procura o cliente da conta(conta especifica)
+    def procurarPorConta(self, numeroConta):
+        for cliente in self.clientes: #procura em cada cliente do banco
+            for conta in cliente.getContas(): #acessa a conta do cliente pela lista de contas do banco
+                if conta.numero == numeroConta: #se o numero que você quer, é igual o da conta
 
-        return contasCliente
-
-    def procurarPorConta(self, numeroConta): #procura o cliente da conta(conta especifica)
-        contas = self.listarContas()
-        for conta in contas:
-            if conta.numeroConta == numeroConta:
-                cliente = conta.cliente
-
-                return cliente
+                    return cliente #retorna o cliente da conta
 
         return False
 
