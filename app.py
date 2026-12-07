@@ -1,5 +1,4 @@
 import json
-import os
 from flask import Flask, render_template, request, redirect, url_for
 from cliente import Cliente
 from agencia import Agencia
@@ -7,6 +6,7 @@ from conta_corrente import ContaCorrente
 from conta_poupanca import ContaPoupanca
 from dashboard import Dashboard
 from graficos import Relatorio
+from transacao import Transacao
 
 
 
@@ -21,82 +21,90 @@ def brl(valor):
     return texto.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-
 # Nome do arquivo onde os dados serão salvos
 ARQUIVO_DADOS = 'dados_bancarios.json'
 
 # Função para carregar clientes e contas a partir de um arquivo JSON
-def carregar_dados():
-    if os.path.exists(ARQUIVO_DADOS):
-        with open(ARQUIVO_DADOS, 'r', encoding='utf-8') as f:
-            conteudo = f.read().strip()
+def carregar_dados_bancarios(ARQUIVO_DADOS="dados_bancarios.json"):
+    with open(ARQUIVO_DADOS, 'r', encoding='utf-8') as f:
+        dados_brutos = json.load(f)
 
-            if not conteudo:
-                return []
-
-            return json.loads(conteudo)
-
-    return []
-
-
-# Função para salvar clientes e contas em um arquivo JSON
-def salvar_dados(dados):
-    """Salva a lista de clientes e contas no arquivo JSON."""
-    with open(ARQUIVO_DADOS, 'w', encoding='utf-8') as f:
-        json.dump(dados, f, indent=4, ensure_ascii=False)
-
-
-agencias = [] #lista para usar no sistema/ sistema fechado
-
-def povoarEstruturas():
-    dados = carregar_dados()
+    #codigo pertecente a antiga função de povoar dados
     agencias = [] #lista temporaria
-
-    for dadoAgencia in dados: #cria cada objeto da classe agência com base nos dados
+                
+    for dadoAgencia in dados_brutos: #cria cada objeto da classe agência com base nos dados
         #instancia
         agencia = Agencia(dadoAgencia['numero'], dadoAgencia['nome'], dadoAgencia['endereco'], [])
-
         for dadoCliente in dadoAgencia['clientes']: #usa o método que transforma para objeto
             cliente = Cliente.deDicionario(dadoCliente)
-
+            
             for dadoConta in dadoCliente['contas']:
-
+                        
                 if dadoConta['tipo'] == 'ContaCorrente':
-                        conta = ContaCorrente(
+            
+                    conta = ContaCorrente(
                             numero=dadoConta['numero'],
                             agencia=agencia,  # a agencia agora entra direto no construtor
                             saldo=dadoConta['saldo'],
                             limiteChequeEspecial=dadoConta['limiteChequeEspecial'],
                             tarifaMensal=dadoConta['tarifaMensal']
-                        )
-
-                        for chave in dadoConta['chavesPix']:  # a lista e privada, entao cadastra uma a uma
-                            conta.cadastrarChavePix(chave)
-
-
+                            )
+                    for chave in dadoConta['chavesPix']:  # a lista e privada, entao cadastra uma a uma
+                        conta.cadastrarChavePix(chave)
+                    
+                    
                 elif dadoConta['tipo'] == 'ContaPoupanca':
-                        conta = ContaPoupanca(
-                            numero=dadoConta['numero'],
-                            agencia=agencia,
-                            saldo=dadoConta['saldo'],
-                            taxaRendimento=dadoConta['taxaRendimento']
-                        )
-
-                else:raise ValueError(f"Tipo de conta inválido: {dadoConta['tipo']}")
+                    conta = ContaPoupanca(
+                                    numero=dadoConta['numero'],
+                                    agencia=agencia,
+                                    saldo=dadoConta['saldo'],
+                                    taxaRendimento=dadoConta['taxaRendimento']
+                                )
+                    
+                else:
+                            
+                    raise ValueError(f"Tipo de conta inválido: {dadoConta['tipo']}")
+                    
+                for dadoTransacao in dadoConta['transacoes']:
+                    transacao = Transacao.deDicionario(dadoTransacao) #cria o objeto
+                    conta.adicionarTransacao(transacao) #adiciona a transacao ao historico da cconta
 
                 cliente.adicionarConta(conta)
-
+                    
             agencia.adicionarCliente(cliente)
-
+                            
         agencias.append(agencia)
-
+                        
     return agencias
-            
+        
+    
+# Função para salvar clientes e contas em um arquivo JSON
+def salvar_dados_bancarios(agencias, ARQUIVO_DADOS='dados_bancarios.json'):
+    #fazia parte da antiga função fecharSistema
+    dados = []
+    for agencia in agencias: #transforma para dicionario
+                   dados.append({
+                       "numero": agencia.numero,
+                       "nome": agencia.nome,
+                       "endereco": agencia.endereco,
+                       "clientes": [
+                           cliente.paraDicionario()
+                           for cliente in agencia.getClientes()
+                           ]
+                        })
+
+    """Salva a lista de clientes e contas no arquivo JSON."""
+    with open(ARQUIVO_DADOS, 'w', encoding='utf-8') as f:
+        json.dump(dados, f, indent=4, ensure_ascii=False)
+        
+
+agencias = [] #lista para usar no sistema/ sistema fechado
+
 
 @app.route('/abrir_sistema', methods=['POST'])
 def abrirSistema():
     if not agencias: #apenas se a lista estiver vazia
-        agencias.extend(povoarEstruturas())
+        agencias.extend(carregar_dados_bancarios())
 
     return redirect(url_for('areaGerente'))
 
@@ -171,7 +179,7 @@ def abaConsultas():
 
                     return render_template('consultas.html', conta=conta, cliente=cliente)
 
-                return render_template('consultas.html', mensagem='Conta não encontrada') #não achou
+            return render_template('consultas.html', mensagem='Conta não encontrada') #não achou
                         
         else: #no caso de não buscar nada ou buscar/filtrar sem a conta
             
@@ -258,20 +266,8 @@ def excluirCliente(cpf):
 @app.route('/fechar_sistema', methods=['POST'])
 def fecharSistema():
     if agencias:
-        dados = []
 
-        for agencia in agencias: #transforma para dicionario
-            dados.append({
-                "numero": agencia.numero,
-                "nome": agencia.nome,
-                "endereco": agencia.endereco,
-                "clientes": [
-                    cliente.paraDicionario()
-                    for cliente in agencia.getClientes()
-                ]
-            })
-
-        salvar_dados(dados) #salva os dados
+        salvar_dados_bancarios(agencias, ARQUIVO_DADOS='dados_bancarios.json') #salva os dados
         agencias.clear() #e limpa a lista
 
     return redirect(url_for('inicio'))
