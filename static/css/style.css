@@ -981,3 +981,18 @@ tbody tr:hover {
     .lb-analise .lb-client-acao { margin-left: 0; }
     .lb-analise .lb-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* 19. Consultas: operações bancárias */
+.lb-operacao-mensagem { margin-bottom: 22px; }
+.lb-conta-link { color: var(--roxo-escuro); font-weight: 650; text-underline-offset: 3px; }
+.lb-operacoes h2 { font-size: 20px; font-weight: 650; }
+.lb-operacoes > p { margin: 5px 0 20px; font-size: 14px; }
+.lb-operacoes-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr)); gap: 14px; }
+.lb-operacao-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--borda); border-radius: 8px; background: var(--fundo); min-width: 0; }
+.lb-operacao-card h3 { font-size: 17px; }
+.lb-operacao-card p { font-size: 13px; }
+.lb-operacao-card .lb-field { flex: none; }
+.lb-operacao-card button { margin-top: auto; width: 100%; }
+.lb-resgate-valor { color: var(--roxo-escuro); font-size: 21px; font-weight: 650; overflow-wrap: anywhere; }
+.lb-resgate-confirmacao { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--texto); }
+.lb-resgate-confirmacao input { accent-color: var(--roxo); }

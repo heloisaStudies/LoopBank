@@ -144,6 +144,7 @@ def abaConsultas():
     tipoBusca = request.args.get('tipo', 'Conta')
     busca = request.args.get('busca', '')
     filtroSaldo = request.args.get('filtro', 'Todos')
+    mensagem = request.args.get('mensagem')
 
 
     if tipoBusca == 'CPF': #procura por um cliente especifico
@@ -177,7 +178,7 @@ def abaConsultas():
 
                 if cliente and conta: #achou o cliente e a conta
 
-                    return render_template('consultas.html', conta=conta, cliente=cliente)
+                    return render_template('consultas.html', conta=conta, cliente=cliente, mensagem=mensagem)
 
             return render_template('consultas.html', mensagem='Conta não encontrada') #não achou
                         
@@ -261,6 +262,109 @@ def excluirCliente(cpf):
         if not removido:             #só tenta enquanto ainda não removeu
             removido = agencia.removerCliente(cpf)
     return redirect(url_for('abaClientes'))
+
+@app.route('/operaçoes', methods=['POST'])
+def realizarOperação():
+    if not agencias: #no caso do sistema fechado/ lista vazia
+        return redirect(url_for('inicio'))
+
+    numeroConta = request.form.get('numeroConta')
+    operacao = request.form.get('operacao')
+    valor = request.form.get('valor')
+
+    #para cada agência afinal não sabemos a agencia da conta e o banco possui mais de uma
+    for agencia in agencias:
+        conta, cliente = agencia.procurarPorConta(numeroConta) #procura a conta e o cliente da conta (a verificação ocorre na função)
+
+        if cliente and conta: 
+
+            if operacao == 'SAQUE':
+                valor = float(valor)
+                saque = conta.sacar(valor)
+
+                if saque:
+
+                    return redirect(url_for(
+                        'abaConsultas', 
+                        tipo='Conta', 
+                        busca=numeroConta,
+                        mensagem='Saque realizado com sucesso'
+                        ))
+
+                
+                else:
+                    
+                    return redirect(url_for(
+                        'abaConsultas', 
+                        tipo='Conta', 
+                        busca=numeroConta,
+                        mensagem='Valor inválido'
+                        ))
+
+
+            elif operacao == 'DEPOSITO':
+                valor = float(valor)
+                deposito = conta.depositar(valor)
+
+                if deposito:
+
+                    return redirect(url_for(
+                        'abaConsultas', 
+                        tipo='Conta', 
+                        busca=numeroConta,
+                        mensagem='Depósito realizado com sucesso'
+                    ))
+                
+                else:
+
+                    return redirect(url_for(
+                        'abaConsultas',
+                        tipo='Conta', 
+                        busca=numeroConta, 
+                        mensagem='Valor inválido'
+                    ))
+
+            elif operacao == 'RESGATE TOTAL':
+
+                if type(conta) == ContaPoupanca:
+                  resgate = conta.resgateTotal()
+
+                  if resgate:
+                      return redirect(url_for(
+                          'abaConsultas',
+                          tipo='Conta', 
+                          busca=numeroConta,
+                          mensagem='Resgate realizado com sucesso'
+                          ))
+                  else:
+                      return redirect(url_for('abaConsultas', tipo='Conta', busca=numeroConta, mensagem='Saldo insuficiênte'))
+
+                else:
+                    return redirect(url_for('abaConsultas', tipo='Conta', busca=numeroConta, mensagem='Não é uma ponta poupança'))
+                    
+                      
+
+            else:
+                return redirect(url_for(
+                    'abaConsultas', 
+                    tipo='Conta', 
+                    busca=numeroConta, 
+                    mensagem='Operação Inválida'
+                    ))
+
+    return redirect(url_for('abaConsultas', tipo='Conta', busca=numeroConta, mensagem='Conta não encontrada'))
+
+ 
+
+
+            
+
+        
+
+    
+    
+
+    
 
 
 @app.route('/fechar_sistema', methods=['POST'])

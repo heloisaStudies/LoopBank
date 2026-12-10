@@ -43,9 +43,15 @@
                     {
                         "tipo": "ContaCorrente",
                         "numero": "10032-6",
-                        "saldo": 26910.74,
+                        "saldo": 25410.74,
                         "agencia": "0001",
-                        "transacoes": [],
+                        "transacoes": [
+                            {
+                                "tipo": "saque",
+                                "valor": 1500.0,
+                                "data": "2026-12-09"
+                            }
+                        ],
                         "limiteChequeEspecial": 5000.0,
                         "tarifaMensal": 12.5,
                         "chavesPix": [
@@ -263,9 +269,15 @@
                     {
                         "tipo": "ContaPoupanca",
                         "numero": "10217-2",
-                        "saldo": 792.94,
+                        "saldo": 924.94,
                         "agencia": "0001",
-                        "transacoes": [],
+                        "transacoes": [
+                            {
+                                "tipo": "deposito",
+                                "valor": 132.0,
+                                "data": "2026-12-09"
+                            }
+                        ],
                         "taxaRendimento": 0.005
                     }
                 ]
@@ -1023,9 +1035,15 @@
                     {
                         "tipo": "ContaPoupanca",
                         "numero": "10989-0",
-                        "saldo": 14748.79,
+                        "saldo": 0.0,
                         "agencia": "0001",
-                        "transacoes": [],
+                        "transacoes": [
+                            {
+                                "tipo": "resgate",
+                                "valor": 14748.79,
+                                "data": "2026-12-09"
+                            }
+                        ],
                         "taxaRendimento": 0.006
                     }
                 ]

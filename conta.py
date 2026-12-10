@@ -21,9 +21,11 @@ class Conta(ABC):                                                    #classe bas
 
     def depositar(self, valor):
         if valor < 0.01:                                             #valor minimo pra deposito e de 1 centavo
-            raise ValueError("valor minimo para deposito e 0.01")
+            return False
         self._saldo = round(self._saldo + valor, 2)                  #aumenta o saldo e arredonda o valor
         self._registrar("deposito", round(valor, 2))                 #anota no histórico depois de mudar o saldo
+
+        return True
 
 
     @abstractmethod
